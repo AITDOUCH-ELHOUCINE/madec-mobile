@@ -1,0 +1,174 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_madec/core/l10n/app_strings.dart';
+import 'package:my_madec/core/network/api_error_mapper.dart';
+import 'package:my_madec/core/services/cart_service.dart';
+import 'package:my_madec/features/auth/domain/usecases/change_password_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/check_auth_status_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/forgot_password_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/get_current_user_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/get_plafond_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/login_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/update_profile_usecase.dart';
+import 'package:my_madec/features/auth/presentation/bloc/auth_event.dart';
+import 'package:my_madec/features/auth/presentation/bloc/auth_state.dart';
+
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  AuthBloc({
+    required CheckAuthStatusUseCase checkAuthStatusUseCase,
+    required LoginUseCase loginUseCase,
+    required LogoutUseCase logoutUseCase,
+    required ForgotPasswordUseCase forgotPasswordUseCase,
+    required GetCurrentUserUseCase getCurrentUserUseCase,
+    required ChangePasswordUseCase changePasswordUseCase,
+    required UpdateProfileUseCase updateProfileUseCase,
+    required GetPlafondUseCase getPlafondUseCase,
+  })  : _checkAuthStatusUseCase = checkAuthStatusUseCase,
+        _loginUseCase = loginUseCase,
+        _logoutUseCase = logoutUseCase,
+        _forgotPasswordUseCase = forgotPasswordUseCase,
+        _getCurrentUserUseCase = getCurrentUserUseCase,
+        _changePasswordUseCase = changePasswordUseCase,
+        _updateProfileUseCase = updateProfileUseCase,
+        _getPlafondUseCase = getPlafondUseCase,
+        super(const AuthState()) {
+    on<AuthCheckRequested>(_onCheck);
+    on<AuthLoginRequested>(_onLogin);
+    on<AuthLogoutRequested>(_onLogout);
+    on<AuthForgotPasswordRequested>(_onForgotPassword);
+    on<AuthUserRefreshRequested>(_onUserRefresh);
+    on<AuthChangePasswordRequested>(_onChangePassword);
+    on<AuthUpdateProfileRequested>(_onUpdateProfile);
+  }
+
+  final CheckAuthStatusUseCase _checkAuthStatusUseCase;
+  final LoginUseCase _loginUseCase;
+  final LogoutUseCase _logoutUseCase;
+  final ForgotPasswordUseCase _forgotPasswordUseCase;
+  final GetCurrentUserUseCase _getCurrentUserUseCase;
+  final ChangePasswordUseCase _changePasswordUseCase;
+  final UpdateProfileUseCase _updateProfileUseCase;
+  final GetPlafondUseCase _getPlafondUseCase;
+
+  Future<void> _syncPlafond() async {
+    try {
+      final plafond = await _getPlafondUseCase();
+      CartService.instance.setPlafond(
+        remaining: plafond.remaining,
+        mensuel: plafond.plafondMensuel,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _onCheck(AuthCheckRequested event, Emitter<AuthState> emit) async {
+    final ok = await _checkAuthStatusUseCase();
+    if (!ok) {
+      emit(state.copyWith(isAuthenticated: false, user: null));
+      return;
+    }
+    final user = await _getCurrentUserUseCase();
+    await _syncPlafond();
+    emit(state.copyWith(isAuthenticated: true, user: user));
+  }
+
+  Future<void> _onLogin(AuthLoginRequested event, Emitter<AuthState> emit) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      final user = await _loginUseCase(email: event.email, password: event.password);
+      await _syncPlafond();
+      emit(state.copyWith(isLoading: false, isAuthenticated: true, user: user));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        isAuthenticated: false,
+        errorMessage: ApiErrorMapper.fromException(e),
+      ));
+    }
+  }
+
+  Future<void> _onLogout(AuthLogoutRequested event, Emitter<AuthState> emit) async {
+    await _logoutUseCase();
+    CartService.instance.setPlafond();
+    emit(state.copyWith(isAuthenticated: false, user: null));
+  }
+
+  Future<void> _onUserRefresh(
+    AuthUserRefreshRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final user = await _getCurrentUserUseCase();
+    if (user != null) {
+      await _syncPlafond();
+      emit(state.copyWith(user: user, isAuthenticated: true));
+    }
+  }
+
+  Future<void> _onUpdateProfile(
+    AuthUpdateProfileRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, infoMessage: null));
+    try {
+      final user = await _updateProfileUseCase(
+        firstName: event.firstName,
+        lastName: event.lastName,
+        phone: event.phone,
+      );
+      emit(state.copyWith(
+        isLoading: false,
+        user: user,
+        infoMessage: AppStrings.I.get('auth_profile_updated'),
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: ApiErrorMapper.fromException(e),
+      ));
+    }
+  }
+
+  Future<void> _onChangePassword(
+    AuthChangePasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, infoMessage: null));
+    try {
+      await _changePasswordUseCase(
+        currentPassword: event.currentPassword,
+        newPassword: event.newPassword,
+      );
+      emit(
+        state.copyWith(
+          isLoading: false,
+          infoMessage: AppStrings.I.get('auth_password_changed'),
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: ApiErrorMapper.fromException(e),
+      ));
+    }
+  }
+
+  Future<void> _onForgotPassword(
+    AuthForgotPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, infoMessage: null));
+    try {
+      await _forgotPasswordUseCase(event.email);
+      emit(
+        state.copyWith(
+          isLoading: false,
+          infoMessage: AppStrings.I.get('auth_reset_email_sent'),
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: ApiErrorMapper.fromException(e),
+      ));
+    }
+  }
+}

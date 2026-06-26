@@ -1,0 +1,259 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:my_madec/core/l10n/app_strings.dart';
+import 'package:my_madec/core/l10n/price_format.dart';
+
+enum ApiErrorCategory {
+  connection,
+  server,
+  business,
+}
+
+class MappedApiError {
+  const MappedApiError({
+    required this.category,
+    required this.message,
+  });
+
+  final ApiErrorCategory category;
+  final String message;
+}
+
+class ApiErrorMapper {
+  static String fromException(Object error) => map(error).message;
+
+  static MappedApiError map(Object error) {
+    if (error is DioException) {
+      return _fromDio(error);
+    }
+    if (_looksLikeConnectionIssue(error)) {
+      return MappedApiError(
+        category: ApiErrorCategory.connection,
+        message: _s('error_connection'),
+      );
+    }
+    if (error is Exception) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: _s('error_generic'),
+      );
+    }
+    return MappedApiError(
+      category: ApiErrorCategory.business,
+      message: _s('error_generic'),
+    );
+  }
+
+  static bool isConnectionError(Object error) =>
+      map(error).category == ApiErrorCategory.connection;
+
+  static String _s(String key, {Map<String, String>? params}) {
+    try {
+      return AppStrings.I.get(key, params: params);
+    } catch (_) {
+      return key;
+    }
+  }
+
+  static MappedApiError _fromDio(DioException error) {
+    if (_isConnectionDio(error)) {
+      return MappedApiError(
+        category: ApiErrorCategory.connection,
+        message: _s('error_connection'),
+      );
+    }
+
+    final status = error.response?.statusCode;
+    final message = _extractMessage(error.response?.data);
+
+    if (status == 401) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: _translate401(message),
+      );
+    }
+    if (status == 422) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: _translate422(error.response?.data) ??
+            message ??
+            _s('error_invalid_data'),
+      );
+    }
+    if (status == 403) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: _translate403(message),
+      );
+    }
+    if (status == 402) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: _translatePlafond(error.response?.data),
+      );
+    }
+    if (status == 404) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: _s('error_not_found'),
+      );
+    }
+    if (status != null && status >= 500) {
+      return MappedApiError(
+        category: ApiErrorCategory.server,
+        message: _s('error_server'),
+      );
+    }
+
+    if (message != null && _isUserFacingMessage(message)) {
+      return MappedApiError(
+        category: ApiErrorCategory.business,
+        message: message,
+      );
+    }
+
+    return MappedApiError(
+      category: ApiErrorCategory.business,
+      message: _s('error_generic'),
+    );
+  }
+
+  static bool _isConnectionDio(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.connectionError:
+        return true;
+      case DioExceptionType.unknown:
+        return _looksLikeConnectionIssue(error.error ?? error);
+      default:
+        return false;
+    }
+  }
+
+  static bool _looksLikeConnectionIssue(Object error) {
+    if (error is SocketException) return true;
+    final text = error.toString().toLowerCase();
+    return text.contains('socketexception') ||
+        text.contains('failed host lookup') ||
+        text.contains('network is unreachable') ||
+        text.contains('connection refused') ||
+        text.contains('connection reset') ||
+        text.contains('connection timed out') ||
+        text.contains('no address associated with hostname') ||
+        text.contains('network error');
+  }
+
+  static bool _isUserFacingMessage(String message) {
+    final lower = message.toLowerCase();
+    if (lower.contains('exception') ||
+        lower.contains('traceback') ||
+        lower.contains('sqlalchemy') ||
+        lower.contains('internal server') ||
+        lower.contains('undefined') ||
+        lower.contains('null') && lower.contains('pointer')) {
+      return false;
+    }
+    return message.length <= 180;
+  }
+
+  static String? _translate422(dynamic data) {
+    if (data is! Map<String, dynamic>) return null;
+
+    final fields = data['fields'] as List? ??
+        (data['error'] is Map ? (data['error'] as Map)['fields'] as List? : null);
+    if (fields == null || fields.isEmpty) return null;
+
+    final first = fields.first;
+    if (first is! Map) return null;
+    final field = first['field']?.toString() ?? '';
+    final msg = first['message']?.toString() ?? '';
+
+    if (msg.contains('special-use') || msg.contains('.test')) {
+      return _s('error_domain_test');
+    }
+    if (field == 'email') {
+      return _s('error_invalid_email');
+    }
+    if (field == 'password') {
+      return _s('error_invalid_password');
+    }
+    return msg.isNotEmpty && _isUserFacingMessage(msg) ? msg : null;
+  }
+
+  static String? _extractMessage(dynamic data) {
+    if (data is! Map<String, dynamic>) return null;
+
+    final fieldsMsg = _translate422(data);
+    if (fieldsMsg != null) return fieldsMsg;
+
+    final error = data['error'];
+    if (error is Map<String, dynamic>) {
+      final msg = error['message'];
+      if (msg is String && msg.isNotEmpty && _isUserFacingMessage(msg)) {
+        return msg;
+      }
+    }
+
+    final detail = data['detail'];
+    if (detail is String && detail.isNotEmpty && _isUserFacingMessage(detail)) {
+      return detail;
+    }
+    if (detail is List && detail.isNotEmpty) {
+      final first = detail.first;
+      if (first is Map && first['msg'] is String) {
+        final msg = first['msg'] as String;
+        if (_isUserFacingMessage(msg)) return msg;
+      }
+    }
+
+    final message = data['message'];
+    if (message is String && message.isNotEmpty && _isUserFacingMessage(message)) {
+      return message;
+    }
+
+    return null;
+  }
+
+  static String _translate403(String? backendMessage) {
+    final msg = (backendMessage ?? '').toLowerCase();
+    if (msg.contains('buyer') || msg.contains('acheteur')) {
+      return _s('error_buyer_only_login');
+    }
+    return _s('error_access_denied');
+  }
+
+  static String _translatePlafond(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      final detail = data['detail'];
+      if (detail is Map<String, dynamic>) {
+        final available = detail['available'];
+        if (available is num) {
+          return _s(
+            'error_plafond_exceeded_remaining',
+            params: {'amount': PriceFormat.dh(available.toDouble())},
+          );
+        }
+      }
+    }
+    return _s('error_plafond_exceeded');
+  }
+
+  static String _translate401(String? backendMessage) {
+    final msg = (backendMessage ?? '').toLowerCase();
+    if (msg.contains('current password')) {
+      return _s('error_wrong_password');
+    }
+    if (msg.contains('invalid email or password') ||
+        msg.contains('incorrect') ||
+        msg.contains('invalid')) {
+      return _s('error_login_failed');
+    }
+    if (msg.contains('disabled') || msg.contains('inactive')) {
+      return _s('error_account_disabled');
+    }
+    return _s('error_login_failed');
+  }
+}

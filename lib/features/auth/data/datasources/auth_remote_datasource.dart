@@ -1,0 +1,56 @@
+import 'package:dio/dio.dart';
+import 'package:my_madec/core/constants/api_endpoints.dart';
+import 'package:my_madec/features/auth/data/models/auth_response_model.dart';
+import 'package:my_madec/features/auth/data/models/user_response_model.dart';
+
+class AuthRemoteDataSource {
+  const AuthRemoteDataSource(this._dio);
+  final Dio _dio;
+
+  Future<AuthResponseModel> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _dio.post(
+      ApiEndpoints.login,
+      data: {'email': email, 'password': password},
+    );
+    return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<UserResponseModel> getMe() async {
+    final response = await _dio.get(ApiEndpoints.usersMe);
+    return UserResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<UserResponseModel> updateMe(Map<String, dynamic> data) async {
+    final response = await _dio.put(ApiEndpoints.usersMe, data: data);
+    return UserResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<Map<String, dynamic>> getPlafond() async {
+    final response = await _dio.get(ApiEndpoints.usersMePlafond);
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<void> logout() async {
+    await _dio.post(ApiEndpoints.logout);
+  }
+
+  Future<void> resetPasswordRequest(String email) async {
+    await _dio.post(ApiEndpoints.resetPasswordRequest, data: {'email': email});
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _dio.post(
+      ApiEndpoints.changePassword,
+      data: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      },
+    );
+  }
+}

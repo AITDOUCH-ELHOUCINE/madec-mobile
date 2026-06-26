@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "title": "AMADA MOOD CARAMEL MACCHIATO",
+    "brand": "Amada",
+    "price": 50.65,
+    "contenance": "135 g",
+    "subcategory_id": 10,
+    "image": "assets/images/amada_mood_caramel_macchiato.png"
+  },
+  {
+    "id": 2,
+    "title": "AMADA STARZ MILKY 6BOX 24PCS",
+    "brand": "Amada",
+    "price": 40.00,
+    "contenance": "37,5 g",
+    "subcategory_id": 10,
+    "image": "assets/images/amada_starz_milky_6box_24pcs.png"
+  },
+  {
+    "id": 3,
+    "title": "NOOCO CHOCO LAIT *10U",
+    "brand": "Nooco",
+    "price": 30.50,
+    "contenance": "95 g",
+    "subcategory_id": 11,
+    "image": "assets/images/nooco_choco_lait_10u.png"
+  },
+  {
+    "id": 4,
+    "title": "NOOCO CHOCO LAIT NOISETTES *10U",
+    "brand": "Nooco",
+    "price": 32.75,
+    "contenance": "90 g",
+    "subcategory_id": 11,
+    "image": "assets/images/nooco_choco_lait_noisettes_10u.png"
+  },
+  {
+    "id": 5,
+    "title": "AMADA MOOD DARK 24PCS",
+    "brand": "Amada",
+    "price": 50.65,
+    "contenance": "135 g",
+    "subcategory_id": 10,
+    "image": "assets/images/amada_mood_dark_24pcs.png"
+  },
+  {
+    "id": 6,
+    "title": "Chips Paprika",
+    "brand": "Lays",
+    "price": 15.00,
+    "contenance": "150 g",
+    "subcategory_id": 12,
+    "image": "assets/images/chips_paprika.png"
+  },
+  {
+    "id": 7,
+    "title": "Pringles Original",
+    "brand": "Kellogg's",
+    "price": 25.00,
+    "contenance": "165 g",
+    "subcategory_id": 12,
+    "image": "assets/images/pringles_original.png"
+  },
+  {
+    "id": 8,
+    "title": "Oreo Original",
+    "brand": "Mondelez",
+    "price": 15.00,
+    "contenance": "154 g",
+    "subcategory_id": 10,
+    "image": "assets/images/oreo_original.png"
+  },
+  {
+    "id": 9,
+    "title": "Kinder Bueno",
+    "brand": "Ferrero",
+    "price": 20.00,
+    "contenance": "43 g",
+    "subcategory_id": 11,
+    "image": "assets/images/kinder_bueno.png"
+  },
+  {
+    "id": 10,
+    "title": "KitKat Chunk",
+    "brand": "Nestle",
+    "price": 12.50,
+    "contenance": "40 g",
+    "subcategory_id": 11,
+    "image": "assets/images/kitkat_chunk.png"
+  }
+]

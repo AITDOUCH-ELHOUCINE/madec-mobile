@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
+import 'package:my_madec/core/theme/app_colors.dart';
+import 'package:my_madec/core/l10n/l10n_extensions.dart';
+import 'package:my_madec/core/theme/app_radius.dart';
+import 'package:my_madec/core/theme/app_spacing.dart';
+import 'package:my_madec/core/theme/app_theme_extension.dart';
+import 'package:my_madec/core/widgets/plafond_blocked_chip.dart';
+import 'package:my_madec/core/widgets/app_scaffold.dart';
+import 'package:my_madec/core/widgets/app_side_drawer.dart';
+import 'package:my_madec/features/notifications/presentation/bloc/notifications_bloc.dart';
+
+class MainShellPage extends StatelessWidget {
+  const MainShellPage({required this.child, super.key});
+
+  final Widget child;
+
+  int _locationToIndex(String location) {
+    if (location.startsWith('/catalogue')) return 1;
+    if (location.startsWith('/promotions')) return 2;
+    if (location.startsWith('/search')) return 2;
+    if (location.startsWith('/profile')) return 3;
+    if (location.startsWith('/cart')) return 4;
+    return 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).uri.toString();
+    final currentIndex = _locationToIndex(location);
+    final colors = context.appColors;
+    final s = context.s;
+
+    return Scaffold(
+      key: AppScaffold.shellKey,
+      drawer: const AppSideDrawer(),
+      body: child,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PlafondBlockedChip(),
+          Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(
+            top: BorderSide(color: colors.border),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _BottomNavItem(
+              label: s.get('nav_home'),
+              iconAsset: 'assets/icons/navigation-bar/home.svg',
+              activeIconAsset: 'assets/icons/navigation-bar/home-active.svg',
+              isActive: currentIndex == 0,
+              onTap: () {
+                if (currentIndex != 0) context.push('/home');
+              },
+            ),
+            _BottomNavItem(
+              label: s.get('nav_categories'),
+              iconAsset: 'assets/icons/navigation-bar/categories.svg',
+              activeIconAsset: 'assets/icons/navigation-bar/store-active.svg',
+              isActive: currentIndex == 1,
+              onTap: () {
+                if (currentIndex != 1) context.push('/catalogue');
+              },
+            ),
+            _BottomNavItem(
+              label: s.get('nav_promotions'),
+              iconAsset: 'assets/icons/navigation-bar/promotions.svg',
+              isActive: currentIndex == 2,
+              isPromotions: true,
+              onTap: () {
+                if (currentIndex != 2) context.push('/promotions');
+              },
+            ),
+            _BottomNavItem(
+              label: s.get('nav_profile'),
+              iconAsset: 'assets/icons/navigation-bar/profile.svg',
+              activeIconAsset: 'assets/icons/navigation-bar/identity-active.svg',
+              isActive: currentIndex == 3,
+              badgeCount: context.watch<NotificationsBloc>().state.unreadCount,
+              onTap: () {
+                if (currentIndex != 3) context.push('/profile');
+              },
+            ),
+            _BottomNavItem(
+              label: s.get('nav_cart'),
+              iconAsset: 'assets/icons/navigation-bar/cart.svg',
+              activeIconAsset: 'assets/icons/navigation-bar/shopping-active.svg',
+              isActive: currentIndex == 4,
+              onTap: () {
+                if (currentIndex != 4) context.push('/cart');
+              },
+            ),
+          ],
+        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatefulWidget {
+  const _BottomNavItem({
+    required this.label,
+    required this.iconAsset,
+    required this.isActive,
+    required this.onTap,
+    this.activeIconAsset,
+    this.isPromotions = false,
+    this.badgeCount = 0,
+  });
+
+  final String label;
+  final String iconAsset;
+  final String? activeIconAsset;
+  final bool isActive;
+  final VoidCallback onTap;
+  final bool isPromotions;
+  final int badgeCount;
+
+  @override
+  State<_BottomNavItem> createState() => _BottomNavItemState();
+}
+
+class _BottomNavItemState extends State<_BottomNavItem> {
+  bool _isHovered = false;
+
+  Widget _buildIcon(bool isPromotions) {
+    const size = 22.0;
+
+    if (widget.isActive && widget.activeIconAsset != null) {
+      final activeAsset = widget.activeIconAsset!;
+      if (activeAsset.endsWith('.png')) {
+        return Image.asset(activeAsset, width: size, height: size);
+      }
+      return SvgPicture.asset(activeAsset, width: size, height: size);
+    }
+
+    return SvgPicture.asset(
+      widget.iconAsset,
+      width: size,
+      height: size,
+      colorFilter: isPromotions
+          ? null
+          : const ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showSecondaryBg = widget.isActive || _isHovered;
+    final isPromotions = widget.isPromotions;
+    final colors = context.appColors;
+
+    return SizedBox(
+      width: widget.isPromotions ? 72.4 : 62,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            padding: EdgeInsets.symmetric(
+              vertical: isPromotions ? 6 : AppSpacing.sm,
+              horizontal: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              color: isPromotions
+                  ? null
+                  : (showSecondaryBg ? colors.navActiveBackground : Colors.transparent),
+              gradient: isPromotions ? AppColors.primaryGradient : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _buildIcon(isPromotions),
+                    if (widget.badgeCount > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE53935),
+                            shape: BoxShape.circle,
+                          ),
+                          constraints:
+                              const BoxConstraints(minWidth: 14, minHeight: 14),
+                          child: Text(
+                            widget.badgeCount > 9 ? '9+' : '${widget.badgeCount}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.publicSans(
+                    fontSize: 10,
+                    fontWeight: isPromotions
+                        ? FontWeight.w700
+                        : (widget.isActive ? FontWeight.w600 : FontWeight.w400),
+                    height: 1.1,
+                    color:
+                        isPromotions ? AppColors.textOnPrimary : AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

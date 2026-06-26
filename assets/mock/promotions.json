@@ -1,0 +1,5 @@
+[
+  {"id": 1, "title": "Promo semaine", "description": "-15% sur lait 1L", "discount": 15},
+  {"id": 2, "title": "Pack famille", "description": "12+2 yaourts offerts", "discount": 12},
+  {"id": 3, "title": "Livraison", "description": "Offerte des 300 DH", "discount": 0}
+]

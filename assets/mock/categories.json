@@ -1,0 +1,603 @@
+[
+  {
+    "id": 1,
+    "name": "Biscuiterie, Confiserie & Snacks",
+    "image": "biscuiterie_confiserie_snacks.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Epicerie",
+    "image": "epicerie.png",
+    "brands": [
+      "Dari",
+      "Aicha",
+      "Star",
+      "Lesieur"
+    ],
+    "types": [
+      "Huiles",
+      "Sauces",
+      "Conserves",
+      "Pâtes"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Boulangerie",
+    "image": "boulangerie.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Charcuterie",
+    "image": "charcuterie.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Fromagerie & crémerie",
+    "image": "fromagerie_cremerie.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Petit déjeuner",
+    "image": "petit_dejeuner.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Poissonnerie",
+    "image": "poissonnerie.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Entretien & Nettoyage",
+    "image": "entretien_nettoyage.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Hygiène & Beauté",
+    "image": "hygiene_beaute.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Monde du bébé",
+    "image": "monde_du_bebe.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Promotions",
+    "image": "promotions.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Liquidations",
+    "image": "liquidations.png",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Biscuiterie",
+    "image": "",
+    "parent_id": 1,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Snacks",
+    "image": "",
+    "parent_id": 1,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Confiserie",
+    "image": "",
+    "parent_id": 1,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Sauces et condiments",
+    "image": "",
+    "parent_id": 2,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Sels, épices et bouillons",
+    "image": "",
+    "parent_id": 2,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Conserves",
+    "image": "",
+    "parent_id": 2,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Desserts",
+    "image": "",
+    "parent_id": 2,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Préparation culinaire",
+    "image": "",
+    "parent_id": 2,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Aides à la pâtisserie et préparations",
+    "image": "",
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ],
+    "parent_id": 2
+  },
+  {
+    "id": 22,
+    "name": "Pain",
+    "image": "",
+    "parent_id": 3,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Pâtes et dérivés",
+    "image": "",
+    "parent_id": 3,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Crémerie",
+    "image": "",
+    "parent_id": 5,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Fromagerie",
+    "image": "",
+    "parent_id": 5,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Confitures et miels",
+    "image": "",
+    "parent_id": 6,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Céréales",
+    "image": "",
+    "parent_id": 6,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Boissons chaudes",
+    "image": "",
+    "parent_id": 6
+  },
+  {
+    "id": 29,
+    "name": "Produits nettoyants",
+    "image": "",
+    "parent_id": 8,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Lessives et soins du linge",
+    "image": "",
+    "parent_id": 8,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 31,
+    "name": "Soins capillaires",
+    "image": "",
+    "parent_id": 9,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Hygiène et soins pour hommes",
+    "image": "",
+    "parent_id": 9,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  },
+  {
+    "id": 33,
+    "name": "Papiers",
+    "image": "",
+    "parent_id": 9,
+    "brands": [
+      "Amada",
+      "Nooco",
+      "Lays",
+      "Mondelez",
+      "Nestle"
+    ],
+    "types": [
+      "Biscuits",
+      "Chocolats",
+      "Chips",
+      "Bonbons"
+    ]
+  }
+]

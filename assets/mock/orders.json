@@ -1,0 +1,5 @@
+[
+  {"id": 1001, "orderNumber": "CMD-2026-1001", "status": "Livree", "total": 420.00},
+  {"id": 1002, "orderNumber": "CMD-2026-1002", "status": "En preparation", "total": 189.50},
+  {"id": 1003, "orderNumber": "CMD-2026-1003", "status": "Livree", "total": 96.00}
+]
