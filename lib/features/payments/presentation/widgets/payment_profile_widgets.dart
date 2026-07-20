@@ -83,10 +83,7 @@ class PaymentBottomButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      color: Colors.white,
       padding: const EdgeInsets.all(16),
       child: SafeArea(
         top: false,
@@ -303,11 +300,12 @@ class CardBrandLogosRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const _BrandBadge(child: _VisaLogo(compact: false)),
+        const _BrandBadge(width: 52, child: _VisaLogo(compact: false)),
         const SizedBox(width: 16),
-        const _BrandBadge(child: _MastercardLogo(compact: false)),
+        const _BrandBadge(width: 52.8, child: _MastercardLogo(compact: false)),
         const SizedBox(width: 16),
         const _BrandBadge(
+          width: 55.75,
           child: Center(
             child: Text(
               'AMEX',
@@ -320,21 +318,45 @@ class CardBrandLogosRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-        _BrandBadge(child: _DiscoverLogo()),
+        SizedBox(
+          width: 93.23,
+          height: 36,
+          child: _DiscoverLogo(),
+        ),
       ],
     );
   }
 }
 
+/// Figma — zone sous le champ Étiquette, logos centrés en bas.
+class CardBrandLogosSection extends StatelessWidget {
+  const CardBrandLogosSection({super.key});
+
+  static const _sectionHeight = 143.84;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _sectionHeight,
+      width: double.infinity,
+      child: const Align(
+        alignment: Alignment.bottomCenter,
+        child: CardBrandLogosRow(),
+      ),
+    );
+  }
+}
+
 class _BrandBadge extends StatelessWidget {
-  const _BrandBadge({required this.child});
+  const _BrandBadge({required this.child, this.width = 52});
 
   final Widget child;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 52,
+      width: width,
       height: 36,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),

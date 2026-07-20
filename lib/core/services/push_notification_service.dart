@@ -25,6 +25,10 @@ class PushNotificationService {
   final LocalNotificationService _localNotifications;
   final AppBadgeService _appBadgeService;
 
+  /// Déclenché à la réception d'un push au premier plan — permet aux blocs
+  /// (ex. NotificationsBloc) de se rafraîchir via FCM plutôt que par polling.
+  void Function()? onNotificationRefreshRequested;
+
   GoRouter? _router;
   FirebaseMessaging? _messaging;
   bool _firebaseReady = false;
@@ -153,6 +157,9 @@ class PushNotificationService {
       orderId: parsed.orderId,
       badge: parsed.badge,
     );
+
+    // Rafraîchissement piloté par FCM (remplace le polling agressif).
+    onNotificationRefreshRequested?.call();
   }
 
   void _onMessageOpened(RemoteMessage message) {
@@ -179,6 +186,7 @@ class PushNotificationService {
   }
 
   void dispose() {
+    onNotificationRefreshRequested = null;
     _tokenRefreshSub?.cancel();
     _foregroundSub?.cancel();
     _openedAppSub?.cancel();

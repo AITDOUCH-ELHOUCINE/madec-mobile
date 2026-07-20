@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/l10n/price_format.dart';
 import '../../../../../shared/mock/models/store_mock_models.dart';
 import 'package:my_madec/core/widgets/product_add_bar.dart';
 import '../../../../../core/widgets/product_detail_bottom_sheet.dart';
 import '../../../../../core/widgets/product_image_provider.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:my_madec/features/cart/presentation/bloc/cart_event.dart';
-import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/features/products/domain/entities/product_entity.dart';
 
 enum DiscountBadgeFormat {

@@ -3,7 +3,7 @@ import 'package:my_madec/features/auth/domain/entities/auth_user_entity.dart';
 class UserResponseModel {
   const UserResponseModel({
     required this.id,
-    required this.email,
+    this.email,
     this.firstName,
     this.lastName,
     this.matricule,
@@ -16,7 +16,7 @@ class UserResponseModel {
   });
 
   final int id;
-  final String email;
+  final String? email;
   final String? firstName;
   final String? lastName;
   final String? matricule;
@@ -30,7 +30,7 @@ class UserResponseModel {
   factory UserResponseModel.fromJson(Map<String, dynamic> json) {
     return UserResponseModel(
       id: (json['id'] as num).toInt(),
-      email: json['email'] as String,
+      email: json['email'] as String?,
       firstName: json['first_name'] as String?,
       lastName: json['last_name'] as String?,
       matricule: json['matricule'] as String?,

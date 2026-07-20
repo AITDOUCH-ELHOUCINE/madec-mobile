@@ -74,7 +74,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onLogin(AuthLoginRequested event, Emitter<AuthState> emit) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     try {
-      final user = await _loginUseCase(email: event.email, password: event.password);
+      final user = await _loginUseCase(
+        matricule: event.matricule,
+        password: event.password,
+      );
       await _syncPlafond();
       emit(state.copyWith(isLoading: false, isAuthenticated: true, user: user));
     } catch (e) {

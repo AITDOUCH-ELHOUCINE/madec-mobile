@@ -7,11 +7,13 @@ class HomeSectionHeader extends StatelessWidget {
   const HomeSectionHeader({
     required this.title,
     this.onSeeAll,
+    this.padding,
     super.key,
   });
 
   final String title;
   final VoidCallback? onSeeAll;
+  final EdgeInsetsGeometry? padding;
 
   static const titleStyle = TextStyle(
     color: Color(0xFF181725),
@@ -32,7 +34,7 @@ class HomeSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

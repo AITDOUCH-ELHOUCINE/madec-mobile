@@ -353,6 +353,7 @@ class _ProfileMenuItem extends StatelessWidget {
               Icon(
                 icon,
                 size: 26,
+                color: AppColors.primary,
               ),
             const SizedBox(width: 16),
             Expanded(

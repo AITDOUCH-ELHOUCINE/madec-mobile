@@ -35,7 +35,6 @@ import 'package:my_madec/features/notifications/data/datasources/notifications_r
 import 'package:my_madec/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:my_madec/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:my_madec/features/notifications/presentation/bloc/notifications_bloc.dart';
-import 'package:my_madec/features/notifications/presentation/bloc/notifications_event.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_event.dart';
 import 'package:my_madec/features/cart/domain/repositories/cart_repository.dart';
@@ -175,9 +174,7 @@ class ServiceLocator {
       )..add(AuthCheckRequested());
 
   static NotificationsBloc createNotificationsBloc() =>
-      NotificationsBloc(notificationsRepository)
-        ..add(NotificationsLoadRequested())
-        ..add(NotificationsPollingStarted());
+      NotificationsBloc(notificationsRepository);
 
   static CartBloc createCartBloc() => CartBloc(cartRepository)..add(CartStarted());
 

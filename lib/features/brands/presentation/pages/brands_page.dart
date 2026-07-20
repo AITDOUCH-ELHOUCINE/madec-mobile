@@ -73,7 +73,7 @@ class _BrandsPageState extends State<BrandsPage> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                         child: Text(
-                          context.s.get('common_brand'),
+                          context.s.get('common_brands'),
                           style: const TextStyle(
                             color: Color(0xFF181725),
                             fontSize: 24,

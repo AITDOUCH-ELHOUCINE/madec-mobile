@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_madec/core/l10n/l10n_extensions.dart';
+import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/features/payments/core/saved_cards_service.dart';
 import 'package:my_madec/features/payments/presentation/widgets/payment_profile_widgets.dart';
 
@@ -19,14 +21,16 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.s;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.appColors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PaymentProfileAppBar(
-              title: 'Moyens de paiement',
+              title: strings.get('payment_methods_title'),
               onBack: () {
                 if (context.canPop()) {
                   context.pop();
@@ -49,8 +53,8 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
                       return ListView(
                         padding: const EdgeInsets.fromLTRB(16, 32, 32, 16),
                         children: [
-                          const Text(
-                            'Moyens de paiement enregistrés',
+                          Text(
+                            strings.get('payment_saved_cards_heading'),
                             style: TextStyle(
                               color: Color(0xFF181725),
                               fontSize: 24,
@@ -60,10 +64,10 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
                           ),
                           const SizedBox(height: 32),
                           if (cards.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 32),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 32),
                               child: Text(
-                                'Aucune carte enregistrée',
+                                strings.get('payment_no_cards'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Color(0xFF979797),
@@ -93,7 +97,7 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
               ),
             ),
             PaymentBottomButton(
-              label: 'Ajouter une nouvelle carte',
+              label: strings.get('checkout_add_card'),
               onPressed: () => context.push('/profile/cards/add'),
             ),
           ],

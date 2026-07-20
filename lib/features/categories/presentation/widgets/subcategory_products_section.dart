@@ -3,30 +3,32 @@ import '../../../../../shared/mock/models/store_mock_models.dart';
 import 'product_card_item.dart';
 
 class SubcategoryProductsSection extends StatelessWidget {
-  final MockCategory subcategory;
-  final List<MockProduct> products;
-  final VoidCallback onViewMore;
-
   const SubcategoryProductsSection({
     super.key,
     required this.subcategory,
     required this.products,
     required this.onViewMore,
+    this.showViewMore = true,
   });
+
+  final MockCategory subcategory;
+  final List<MockProduct> products;
+  final VoidCallback? onViewMore;
+  final bool showViewMore;
 
   @override
   Widget build(BuildContext context) {
-    // Determine how many products to show in the preview slider
-    final previewProducts = products.take(6).toList();
+    if (products.isEmpty) return const SizedBox.shrink();
+
+    final previewProducts = products.take(4).toList();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Header (Title & Voir plus)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -37,55 +39,57 @@ class SubcategoryProductsSection extends StatelessWidget {
                       color: Color(0xFF1E1E1E),
                       fontSize: 20,
                       fontFamily: 'Inter',
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-                GestureDetector(
-                  onTap: onViewMore,
-                  behavior: HitTestBehavior.opaque,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Voir plus',
-                        style: TextStyle(
-                          color: Color(0xFF00578F),
-                          fontSize: 14,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.40,
+                if (showViewMore && products.length > 4 && onViewMore != null)
+                  GestureDetector(
+                    onTap: onViewMore,
+                    behavior: HitTestBehavior.opaque,
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Voir plus',
+                          style: TextStyle(
+                            color: Color(0xFF00578F),
+                            fontSize: 14,
+                            fontFamily: 'Inter',
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.40,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.arrow_forward_ios,
-                        size: 10,
-                        color: Color(0xFF00578F),
-                      ),
-                    ],
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 10,
+                          color: Color(0xFF00578F),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          // Horizontal Slider for Products
-          SizedBox(
-            height: 320, // Increased to fit the new full width button layout (height ~298px minimum)
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: previewProducts.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                mainAxisExtent: ProductCardItem.cardHeight,
+              ),
               itemBuilder: (context, index) {
-                return ProductCardItem(
-                  product: previewProducts[index],
-                  width: 183, // Consistent width matching Figma
-                );
+                return ProductCardItem(product: previewProducts[index]);
               },
             ),
           ),
+          const SizedBox(height: 16),
         ],
       ),
     );

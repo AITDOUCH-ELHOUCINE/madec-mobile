@@ -10,7 +10,7 @@ void main() {
         requestOptions: RequestOptions(path: '/auth/login'),
         statusCode: 401,
         data: {
-          'error': {'message': 'Invalid email or password'},
+          'error': {'message': 'Invalid matricule or password'},
         },
       ),
       type: DioExceptionType.badResponse,
@@ -18,7 +18,7 @@ void main() {
 
     expect(
       ApiErrorMapper.fromException(error),
-      'Email ou mot de passe incorrect.',
+      'Matricule ou mot de passe incorrect.',
     );
   });
 

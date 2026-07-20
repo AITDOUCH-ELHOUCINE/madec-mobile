@@ -27,15 +27,25 @@ class CategoryDetailPage extends StatefulWidget {
 class _CategoryDetailPageState extends State<CategoryDetailPage> {
   int? _loadedCategoryId;
   int? _selectedSubcategoryTabId;
-  String? _expandedTypeName;
+  String? _expandedSectionName;
   String? _selectedTypeFilter;
   String? _selectedBrandFilter;
+  bool _promotionsOnly = false;
+  bool _newProductsOnly = false;
 
   void _resetFilters() {
     _selectedTypeFilter = null;
     _selectedBrandFilter = null;
-    _expandedTypeName = null;
+    _expandedSectionName = null;
+    _promotionsOnly = false;
+    _newProductsOnly = false;
   }
+
+  bool get _hasActiveFilter =>
+      _selectedTypeFilter != null ||
+      _selectedBrandFilter != null ||
+      _promotionsOnly ||
+      _newProductsOnly;
 
   @override
   void didChangeDependencies() {
@@ -69,8 +79,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
       return merged.isEmpty ? all : merged;
     }
 
-    final byCategory =
-        all.where((p) => p.subcategoryId == category.id).toList();
+    final byCategory = all.where((p) => p.subcategoryId == category.id).toList();
     return byCategory.isEmpty ? all : byCategory;
   }
 
@@ -95,12 +104,21 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     return all.skip(start).take(chunk).toList();
   }
 
+  String? _productTypeLabel(ProductEntity product) {
+    final candidates = [product.sousFamille, product.famille, product.sousCategorie];
+    for (final value in candidates) {
+      if (value != null && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
+
   bool _productMatchesType(ProductEntity product, String type) {
     final normalized = type.trim().toLowerCase();
     final candidates = [
-      product.sousCategorie,
       product.sousFamille,
       product.famille,
+      product.sousCategorie,
+      product.categorie,
     ];
     return candidates.any(
       (value) => value != null && value.trim().toLowerCase() == normalized,
@@ -112,6 +130,16 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
       if (_productMatchesType(product, type)) return type;
     }
     return null;
+  }
+
+  List<String> _deriveTypesFromProducts(List<ProductEntity> products) {
+    final types = <String>{};
+    for (final product in products) {
+      final label = _productTypeLabel(product);
+      if (label != null) types.add(label);
+    }
+    final sorted = types.toList()..sort();
+    return sorted;
   }
 
   List<ProductEntity> _applyQuickFilters(List<ProductEntity> products) {
@@ -132,7 +160,57 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
           .toList();
     }
 
+    if (_promotionsOnly) {
+      result = result.where((p) => p.discountRate > 0).toList();
+    }
+
+    if (_newProductsOnly) {
+      result = result
+          .where(
+            (p) =>
+                (p.description ?? '').toLowerCase().contains('nouveau') ||
+                (p.name).toLowerCase().contains('nouveau'),
+          )
+          .toList();
+    }
+
     return result;
+  }
+
+  Map<String, List<MockProduct>> _groupBySubcategories(
+    CategoriesState state,
+    List<ProductEntity> products,
+  ) {
+    final groups = <String, List<MockProduct>>{};
+
+    for (final sub in state.subcategories) {
+      final subProducts = products.where((p) => p.subcategoryId == sub.id).toList();
+      if (subProducts.isNotEmpty) {
+        groups[sub.name] = subProducts.map(toMockProduct).toList();
+      }
+    }
+
+    if (groups.isNotEmpty) return groups;
+
+    if (state.subcategories.isEmpty) {
+      return {
+        context.s.get('common_products'): products.map(toMockProduct).toList(),
+      };
+    }
+
+    if (products.isEmpty) return groups;
+
+    final chunk =
+        (products.length / state.subcategories.length).ceil().clamp(1, products.length);
+    for (var i = 0; i < state.subcategories.length; i++) {
+      final start = (i * chunk).clamp(0, products.length);
+      final slice = products.skip(start).take(chunk).toList();
+      if (slice.isNotEmpty) {
+        groups[state.subcategories[i].name] = slice.map(toMockProduct).toList();
+      }
+    }
+
+    return groups;
   }
 
   Map<String, List<MockProduct>> _groupByTypes(
@@ -156,7 +234,12 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
       if (match != null) {
         groups[match]!.add(mock);
       } else {
-        others.add(mock);
+        final fallback = _productTypeLabel(product);
+        if (fallback != null && groups.containsKey(fallback)) {
+          groups[fallback]!.add(mock);
+        } else {
+          others.add(mock);
+        }
       }
     }
 
@@ -167,15 +250,59 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     return groups;
   }
 
+  Map<String, List<MockProduct>> _buildProductGroups(
+    CategoriesState state,
+    CategoryEntity category,
+    List<ProductEntity> filteredProducts,
+  ) {
+    if (_expandedSectionName != null && !_hasActiveFilter) {
+      final types = _typesForCategory(category, state);
+      final groups = _selectedSubcategoryTabId != null
+          ? _groupByTypes(filteredProducts, types)
+          : _groupBySubcategories(state, filteredProducts);
+      final sectionProducts = groups[_expandedSectionName] ?? [];
+      return {_expandedSectionName!: sectionProducts};
+    }
+
+    if (_hasActiveFilter) {
+      final title = _selectedTypeFilter ??
+          _selectedSubcategoryName(state) ??
+          category.name;
+      return {
+        title: filteredProducts.map(toMockProduct).toList(),
+      };
+    }
+
+    if (_selectedSubcategoryTabId != null) {
+      final types = _typesForCategory(category, state);
+      return _groupByTypes(filteredProducts, types);
+    }
+
+    return _groupBySubcategories(state, filteredProducts);
+  }
+
   List<String> _typesForCategory(CategoryEntity category, CategoriesState state) {
     if (_selectedSubcategoryTabId != null) {
+      final products = _productsForSubcategoryEntity(state, _selectedSubcategoryTabId!);
+      final derived = _deriveTypesFromProducts(products);
+      if (derived.isNotEmpty) return derived;
+
       final sub = state.subcategories
           .where((s) => s.id == _selectedSubcategoryTabId)
           .firstOrNull;
       if (sub != null && sub.types.isNotEmpty) return sub.types;
     }
+
     if (category.types.isNotEmpty) return category.types;
     return state.subcategories.map((s) => s.name).where((n) => n.isNotEmpty).toList();
+  }
+
+  String? _selectedSubcategoryName(CategoriesState state) {
+    if (_selectedSubcategoryTabId == null) return null;
+    return state.subcategories
+        .where((s) => s.id == _selectedSubcategoryTabId)
+        .map((s) => s.name)
+        .firstOrNull;
   }
 
   int _selectedRootId(CategoriesState state) {
@@ -218,8 +345,8 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     final baseProducts = _baseProducts(state, category);
     final filteredProducts = _applyQuickFilters(baseProducts);
     final types = _typesForCategory(category, state);
-    final typeGroups = _groupByTypes(filteredProducts, types);
-    final activeTypeView = _selectedTypeFilter ?? _expandedTypeName;
+    final productGroups = _buildProductGroups(state, category, filteredProducts);
+    final showSectionPreviews = !_hasActiveFilter && _expandedSectionName == null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,97 +373,51 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
           types: types,
           selectedType: _selectedTypeFilter,
           selectedBrand: _selectedBrandFilter,
+          promotionsOnly: _promotionsOnly,
+          newProductsOnly: _newProductsOnly,
           onTypeChanged: (value) => setState(() {
             _selectedTypeFilter = value;
-            _expandedTypeName = value;
+            _expandedSectionName = null;
           }),
           onBrandChanged: (value) => setState(() {
             _selectedBrandFilter = value;
-            _expandedTypeName = null;
+            _expandedSectionName = null;
+          }),
+          onPromotionsChanged: (value) => setState(() {
+            _promotionsOnly = value;
+            _expandedSectionName = null;
+          }),
+          onNewProductsChanged: (value) => setState(() {
+            _newProductsOnly = value;
+            _expandedSectionName = null;
           }),
         ),
         Expanded(
-          child: activeTypeView != null
-              ? _buildExpandedTypeView(
-                  category,
-                  typeGroups[activeTypeView] ??
-                      filteredProducts.map(toMockProduct).toList(),
-                  activeTypeView,
-                )
-              : _buildTypeSections(typeGroups),
+          child: showSectionPreviews
+              ? _buildSectionPreviews(productGroups)
+              : _buildFlatProductView(
+                  productGroups,
+                  showBack: _expandedSectionName != null && !_hasActiveFilter,
+                  onBack: () => setState(() => _expandedSectionName = null),
+                ),
         ),
       ],
     );
   }
 
-  Widget _buildExpandedTypeView(
-    CategoryEntity category,
-    List<MockProduct> products,
-    String typeName,
-  ) {
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
-          child: TextButton.icon(
-            onPressed: () => setState(() {
-              if (_selectedTypeFilter != null) {
-                _selectedTypeFilter = null;
-              }
-              _expandedTypeName = null;
-            }),
-            icon: const Icon(Icons.arrow_back, color: Color(0xFF00578F), size: 18),
-            label: Text(
-              category.name,
-              style: const TextStyle(
-                color: Color(0xFF00578F),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: Text(
-            typeName,
-            style: const TextStyle(
-              color: Color(0xFF00578F),
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (products.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Center(
-              child: Text(
-                context.s.get('category_no_products_filter'),
-                style: TextStyle(color: Color(0xFFADBCC3)),
-              ),
-            ),
-          )
-        else
-          CategoryProductsGrid(products: products),
-      ],
-    );
-  }
-
-  Widget _buildTypeSections(Map<String, List<MockProduct>> typeGroups) {
-    if (typeGroups.isEmpty) {
+  Widget _buildSectionPreviews(Map<String, List<MockProduct>> groups) {
+    if (groups.isEmpty) {
       return Center(
         child: Text(
           context.s.get('category_no_products'),
-          style: TextStyle(color: Color(0xFFADBCC3)),
+          style: const TextStyle(color: Color(0xFFADBCC3)),
         ),
       );
     }
 
     return ListView(
       padding: const EdgeInsets.only(top: 8, bottom: 24),
-      children: typeGroups.entries.map((entry) {
+      children: groups.entries.map((entry) {
         return SubcategoryProductsSection(
           subcategory: MockCategory(
             id: 0,
@@ -344,9 +425,53 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
             image: '',
           ),
           products: entry.value,
-          onViewMore: () => setState(() => _expandedTypeName = entry.key),
+          onViewMore: () => setState(() => _expandedSectionName = entry.key),
         );
       }).toList(),
+    );
+  }
+
+  Widget _buildFlatProductView(
+    Map<String, List<MockProduct>> groups, {
+    bool showBack = false,
+    VoidCallback? onBack,
+  }) {
+    if (groups.isEmpty) {
+      return Center(
+        child: Text(
+          context.s.get('category_no_products_filter'),
+          style: const TextStyle(color: Color(0xFFADBCC3)),
+        ),
+      );
+    }
+
+    final entry = groups.entries.first;
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        if (showBack)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back, color: Color(0xFF00578F)),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, showBack ? 0 : 8, 16, 16),
+          child: Text(
+            entry.key,
+            style: const TextStyle(
+              color: Color(0xFF1E1E1E),
+              fontSize: 20,
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        CategoryProductsGrid(products: entry.value),
+      ],
     );
   }
 }

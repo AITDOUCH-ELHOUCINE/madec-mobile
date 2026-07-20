@@ -39,12 +39,24 @@ class HomeRepositoryImpl implements HomeRepository {
     final promotions = await promotionsFuture;
     final liquidationItems = await liquidationsFuture;
     final recentOrders = await _enrichRecentOrders(dashboard.recentOrders);
+    var newArrivals = dashboard.newArrivals;
+    if (newArrivals.isEmpty) {
+      newArrivals = await _safeNewArrivals();
+    }
+
+    var frequentPurchases = dashboard.frequentProducts;
+    if (frequentPurchases.isEmpty) {
+      frequentPurchases = _frequentFromOrders(recentOrders);
+    }
+    if (frequentPurchases.isEmpty) {
+      frequentPurchases = await _safeFrequentPurchases();
+    }
 
     return HomeData(
       promotions: promotions,
       liquidations: liquidationItems,
-      newArrivals: dashboard.newArrivals,
-      frequentPurchases: dashboard.frequentProducts,
+      newArrivals: newArrivals,
+      frequentPurchases: frequentPurchases,
       categories: categories.where((c) => c.isRoot).toList(),
       recentOrders: recentOrders,
       banners: dashboard.banners,
@@ -72,6 +84,55 @@ class HomeRepositoryImpl implements HomeRepository {
     } catch (_) {
       return const [];
     }
+  }
+
+  Future<List<ProductEntity>> _safeNewArrivals() async {
+    try {
+      final page = await _productsRepository.getMobileProducts(pageSize: 8);
+      return page.items;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<List<ProductEntity>> _safeFrequentPurchases() async {
+    try {
+      final page = await _productsRepository.getMobileProducts(
+        page: 2,
+        pageSize: 8,
+      );
+      return page.items;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  List<ProductEntity> _frequentFromOrders(List<OrderEntity> orders) {
+    final seen = <String>{};
+    final products = <ProductEntity>[];
+
+    for (final order in orders) {
+      for (final line in order.lines) {
+        final code = line.productCode.trim();
+        if (code.isEmpty || seen.contains(code)) continue;
+        seen.add(code);
+
+        products.add(
+          ProductEntity(
+            id: line.id,
+            productCode: code,
+            name: line.productName,
+            finalPrice: line.unitPrice,
+            imagePath: line.imagePath,
+            unit: line.blQuantity != null ? '${line.blQuantity}' : null,
+          ),
+        );
+
+        if (products.length >= 8) return products;
+      }
+    }
+
+    return products;
   }
 
   Future<List<ProductEntity>> _loadLiquidations() async {

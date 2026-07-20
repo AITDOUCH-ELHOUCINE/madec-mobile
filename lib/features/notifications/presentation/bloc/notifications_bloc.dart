@@ -19,6 +19,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationsUnreadCountUpdated>(_onUnreadCountUpdated);
     on<NotificationsBadgeRefreshRequested>(_onBadgeRefresh);
     on<NotificationsPollingStarted>(_onStartPolling);
+    on<NotificationsPollingStopped>(_onStopPolling);
   }
 
   final NotificationsRepository _repository;
@@ -102,9 +103,20 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     Emitter<NotificationsState> emit,
   ) {
     _pollTimer?.cancel();
+    // Filet de sécurité (fallback) : les mises à jour temps réel arrivent via FCM
+    // (voir PushNotificationService.onNotificationRefreshRequested). Ce polling ne
+    // tourne qu'au premier plan et est suspendu en arrière-plan (AppLifecycleSync).
     _pollTimer = Timer.periodic(AppConfig.orderStatusPollInterval, (_) {
       add(NotificationsBadgeRefreshRequested());
     });
+  }
+
+  void _onStopPolling(
+    NotificationsPollingStopped event,
+    Emitter<NotificationsState> emit,
+  ) {
+    _pollTimer?.cancel();
+    _pollTimer = null;
   }
 
   Future<void> _onMarkRead(

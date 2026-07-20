@@ -19,7 +19,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool _rememberMe = false;
-  final TextEditingController _emailCtrl = TextEditingController();
+  final TextEditingController _matriculeCtrl = TextEditingController();
   final TextEditingController _passwordCtrl = TextEditingController();
 
   @override
@@ -32,14 +32,14 @@ class _LoginPageState extends State<LoginPage> {
     final saved = await ServiceLocator.savedCredentialsService.load();
     if (!mounted || saved == null) return;
     setState(() {
-      _emailCtrl.text = saved.email;
+      _matriculeCtrl.text = saved.matricule;
       _rememberMe = true;
     });
   }
 
   @override
   void dispose() {
-    _emailCtrl.dispose();
+    _matriculeCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
   }
@@ -92,9 +92,8 @@ class _LoginPageState extends State<LoginPage> {
                   listener: (context, state) async {
                     if (state.isAuthenticated) {
                       if (_rememberMe) {
-                        await ServiceLocator.savedCredentialsService.saveEmail(
-                          _emailCtrl.text.trim(),
-                        );
+                        await ServiceLocator.savedCredentialsService
+                            .saveMatricule(_matriculeCtrl.text.trim());
                       } else {
                         await ServiceLocator.savedCredentialsService.clear();
                       }
@@ -132,10 +131,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       _LoginField(
-                        hint: s.get('auth_email_hint'),
-                        controller: _emailCtrl,
-                        autofillHints: const [AutofillHints.username, AutofillHints.email],
-                        keyboardType: TextInputType.emailAddress,
+                        hint: s.get('auth_matricule_hint'),
+                        controller: _matriculeCtrl,
+                        autofillHints: const [AutofillHints.username],
+                        keyboardType: TextInputType.text,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       _LoginField(
@@ -192,9 +191,9 @@ class _LoginPageState extends State<LoginPage> {
                           onPressed: state.isLoading
                               ? null
                               : () {
-                                  final email = _emailCtrl.text.trim();
+                                  final matricule = _matriculeCtrl.text.trim();
                                   final password = _passwordCtrl.text;
-                                  if (email.isEmpty || password.isEmpty) {
+                                  if (matricule.isEmpty || password.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
@@ -204,17 +203,9 @@ class _LoginPageState extends State<LoginPage> {
                                     );
                                     return;
                                   }
-                                  if (!_isValidEmail(email)) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(s.get('error_invalid_email')),
-                                      ),
-                                    );
-                                    return;
-                                  }
                                   context.read<AuthBloc>().add(
                                         AuthLoginRequested(
-                                          email: email,
+                                          matricule: matricule,
                                           password: password,
                                         ),
                                       );
@@ -310,10 +301,6 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
-  }
-
-  bool _isValidEmail(String email) {
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
   }
 }
 

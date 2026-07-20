@@ -24,14 +24,14 @@ class CategoryFilterSlider extends StatelessWidget {
     if (categories.isEmpty) return const SizedBox.shrink();
 
     return Container(
-      color: const Color(0xFFF7F7F9),
-      height: 110,
+      color: const Color(0xFFF8F8F8),
+      height: 125,
       width: double.infinity,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 4),
+        separatorBuilder: (_, __) => const SizedBox(width: 16),
         itemBuilder: (context, index) {
           final cat = categories[index];
           final isSelected = cat.id == selectedCategoryId;

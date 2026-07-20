@@ -40,10 +40,11 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthUserEntity> login({
-    required String email,
+    required String matricule,
     required String password,
   }) async {
-    final response = await _remote.login(email: email, password: password);
+    final response =
+        await _remote.login(matricule: matricule, password: password);
     await _jwtManager.saveTokens(
       accessToken: response.accessToken,
       refreshToken: response.refreshToken,

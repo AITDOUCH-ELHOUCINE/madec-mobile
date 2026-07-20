@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
@@ -202,7 +201,7 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: const BoxDecoration(
-                            color: Color(0xFFE53935),
+                            color: AppColors.error,
                             shape: BoxShape.circle,
                           ),
                           constraints:
@@ -226,14 +225,16 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                   widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.publicSans(
+                  style: TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 10,
                     fontWeight: isPromotions
                         ? FontWeight.w700
                         : (widget.isActive ? FontWeight.w600 : FontWeight.w400),
                     height: 1.1,
-                    color:
-                        isPromotions ? AppColors.textOnPrimary : AppColors.primary,
+                    color: isPromotions
+                        ? AppColors.textOnPrimary
+                        : AppColors.primary,
                   ),
                 ),
               ],

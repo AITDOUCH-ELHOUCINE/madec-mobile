@@ -41,13 +41,13 @@ class OrderHistoryCard extends StatelessWidget {
                   children: [
                     for (final line in previewLines) ...[
                       _ProductPreview(imagePath: line.imagePath),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                     ],
                     if (extraCount > 0)
                       Text(
                         '+$extraCount',
                         style: const TextStyle(
-                          color: Colors.black,
+                          color: AppColors.primary,
                           fontSize: 16,
                           fontFamily: 'Inter',
                           fontWeight: FontWeight.w600,

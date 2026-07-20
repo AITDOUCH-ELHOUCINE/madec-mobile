@@ -25,12 +25,12 @@ class PlafondBlockedChip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(66),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x24EB001B),
+                    color: Color(0x23EB001B),
                     blurRadius: 6,
                     offset: Offset(0, 4.8),
                   ),
                   BoxShadow(
-                    color: Color(0x24EB001B),
+                    color: Color(0x23EB001B),
                     blurRadius: 20,
                     offset: Offset(-6, 11.6),
                   ),
@@ -47,14 +47,17 @@ class PlafondBlockedChip extends StatelessWidget {
                   children: [
                     const Icon(Icons.lock_outline, color: Colors.white, size: 26),
                     const SizedBox(width: 8),
-                    Text(
-                      context.s.get('account_blocked_short'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontFamily: 'Inter',
-                        fontWeight: FontWeight.w600,
-                        height: 1.5,
+                    Flexible(
+                      child: Text(
+                        context.s.get('account_blocked_short'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w600,
+                          height: 1.5,
+                        ),
                       ),
                     ),
                   ],

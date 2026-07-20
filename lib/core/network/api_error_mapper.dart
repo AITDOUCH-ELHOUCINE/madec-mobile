@@ -65,7 +65,8 @@ class ApiErrorMapper {
     }
 
     final status = error.response?.statusCode;
-    final message = _extractMessage(error.response?.data);
+    final path = error.requestOptions.path;
+    final message = _extractMessage(error.response?.data, path: path);
 
     if (status == 401) {
       return MappedApiError(
@@ -76,7 +77,7 @@ class ApiErrorMapper {
     if (status == 422) {
       return MappedApiError(
         category: ApiErrorCategory.business,
-        message: _translate422(error.response?.data) ??
+        message: _translate422(error.response?.data, path: path) ??
             message ??
             _s('error_invalid_data'),
       );
@@ -159,34 +160,71 @@ class ApiErrorMapper {
     return message.length <= 180;
   }
 
-  static String? _translate422(dynamic data) {
+  static String? _translate422(dynamic data, {String? path}) {
     if (data is! Map<String, dynamic>) return null;
+
+    final isLogin = path != null && path.contains('/auth/login');
 
     final fields = data['fields'] as List? ??
         (data['error'] is Map ? (data['error'] as Map)['fields'] as List? : null);
-    if (fields == null || fields.isEmpty) return null;
+    if (fields != null && fields.isNotEmpty) {
+      final first = fields.first;
+      if (first is Map) {
+        final field = first['field']?.toString() ?? '';
+        final msg = first['message']?.toString() ?? '';
 
-    final first = fields.first;
-    if (first is! Map) return null;
-    final field = first['field']?.toString() ?? '';
-    final msg = first['message']?.toString() ?? '';
+        if (msg.contains('special-use') || msg.contains('.test')) {
+          return _s('error_domain_test');
+        }
+        // Login is matricule-based — never show "format email" on /auth/login.
+        if (isLogin && (field == 'email' || field == 'matricule')) {
+          return field == 'matricule'
+              ? _s('error_invalid_matricule')
+              : _s('error_login_failed');
+        }
+        if (field == 'email') {
+          return _s('error_invalid_email');
+        }
+        if (field == 'matricule') {
+          return _s('error_invalid_matricule');
+        }
+        if (field == 'password') {
+          return _s('error_invalid_password');
+        }
+        if (msg.isNotEmpty && _isUserFacingMessage(msg)) return msg;
+      }
+    }
 
-    if (msg.contains('special-use') || msg.contains('.test')) {
-      return _s('error_domain_test');
+    // FastAPI default: detail: [{ loc: ["body","email"], msg: "..." }]
+    final detail = data['detail'];
+    if (detail is List && detail.isNotEmpty) {
+      final first = detail.first;
+      if (first is Map) {
+        final loc = first['loc'];
+        final msg = first['msg']?.toString() ?? '';
+        final locStr = loc is List ? loc.map((e) => e.toString()).join('.') : '';
+        if (isLogin &&
+            (locStr.contains('email') ||
+                msg.toLowerCase().contains('email'))) {
+          return _s('error_login_failed');
+        }
+        if (locStr.contains('matricule')) {
+          return _s('error_invalid_matricule');
+        }
+        if (locStr.contains('email') || msg.toLowerCase().contains('email')) {
+          return _s('error_invalid_email');
+        }
+        if (msg.isNotEmpty && _isUserFacingMessage(msg)) return msg;
+      }
     }
-    if (field == 'email') {
-      return _s('error_invalid_email');
-    }
-    if (field == 'password') {
-      return _s('error_invalid_password');
-    }
-    return msg.isNotEmpty && _isUserFacingMessage(msg) ? msg : null;
+
+    return null;
   }
 
-  static String? _extractMessage(dynamic data) {
+  static String? _extractMessage(dynamic data, {String? path}) {
     if (data is! Map<String, dynamic>) return null;
 
-    final fieldsMsg = _translate422(data);
+    final fieldsMsg = _translate422(data, path: path);
     if (fieldsMsg != null) return fieldsMsg;
 
     final error = data['error'];
@@ -247,6 +285,7 @@ class ApiErrorMapper {
       return _s('error_wrong_password');
     }
     if (msg.contains('invalid email or password') ||
+        msg.contains('invalid matricule or password') ||
         msg.contains('incorrect') ||
         msg.contains('invalid')) {
       return _s('error_login_failed');

@@ -16,7 +16,10 @@ class UserProfileSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = user?.fullName ?? context.s.get('profile_default_user');
-    final email = user?.email ?? '';
+    final email = user?.email;
+    final subtitle = (email != null && email.isNotEmpty)
+        ? email
+        : (user?.matricule ?? '');
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
     if (compact) {
@@ -37,9 +40,9 @@ class UserProfileSummary extends StatelessWidget {
                     fontFamily: 'Inter',
                   ),
                 ),
-                if (email.isNotEmpty)
+                if (subtitle.isNotEmpty)
                   Text(
-                    email,
+                    subtitle,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 12,
@@ -67,10 +70,10 @@ class UserProfileSummary extends StatelessWidget {
             fontFamily: 'Inter',
           ),
         ),
-        if (email.isNotEmpty) ...[
+        if (subtitle.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
-            email,
+            subtitle,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.9),
               fontSize: 14,

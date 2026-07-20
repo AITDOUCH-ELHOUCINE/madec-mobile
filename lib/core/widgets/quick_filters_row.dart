@@ -9,21 +9,29 @@ class QuickFiltersRow extends StatelessWidget {
     this.types = const [],
     this.selectedType,
     this.selectedBrand,
+    this.promotionsOnly = false,
+    this.newProductsOnly = false,
     this.onTypeChanged,
     this.onBrandChanged,
+    this.onPromotionsChanged,
+    this.onNewProductsChanged,
   });
 
   final List<String> brands;
   final List<String> types;
   final String? selectedType;
   final String? selectedBrand;
+  final bool promotionsOnly;
+  final bool newProductsOnly;
   final ValueChanged<String?>? onTypeChanged;
   final ValueChanged<String?>? onBrandChanged;
+  final ValueChanged<bool>? onPromotionsChanged;
+  final ValueChanged<bool>? onNewProductsChanged;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -41,6 +49,18 @@ class QuickFiltersRow extends StatelessWidget {
               dropdownItems: brands,
               selectedValue: selectedBrand,
               onSelected: onBrandChanged,
+            ),
+            const SizedBox(width: 16),
+            _TogglePill(
+              title: context.s.get('filter_promotions'),
+              isSelected: promotionsOnly,
+              onChanged: onPromotionsChanged,
+            ),
+            const SizedBox(width: 16),
+            _TogglePill(
+              title: context.s.get('filter_new_products'),
+              isSelected: newProductsOnly,
+              onChanged: onNewProductsChanged,
             ),
           ],
         ),
@@ -140,6 +160,44 @@ class _FilterPill extends StatelessWidget {
         });
       },
       child: pill,
+    );
+  }
+}
+
+class _TogglePill extends StatelessWidget {
+  const _TogglePill({
+    required this.title,
+    required this.isSelected,
+    this.onChanged,
+  });
+
+  final String title;
+  final bool isSelected;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => onChanged?.call(!isSelected),
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF00578F) : const Color(0xFFE2EAEE),
+          borderRadius: BorderRadius.circular(81),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: isSelected ? Colors.white : const Color(0xFF00578F),
+            fontSize: 12,
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w500,
+            height: 1.33,
+            letterSpacing: 0.12,
+          ),
+        ),
+      ),
     );
   }
 }

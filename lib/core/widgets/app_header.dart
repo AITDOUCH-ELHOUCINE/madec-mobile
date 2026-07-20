@@ -30,67 +30,77 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final bool showNotifications;
 
   @override
-  Size get preferredSize => const Size.fromHeight(64);
+  Size get preferredSize => const Size.fromHeight(68);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.sm,
-        ),
-        child: Row(
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _CircleIconButton(
-                  icon: Icons.menu,
-                  onPressed: onMenuPressed ?? AppScaffold.openDrawer,
-                ),
-                if (showBackArrow) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _CircleIconButton(
-                    icon: Icons.chevron_left,
-                    onPressed: onBackPressed,
-                  ),
-                ],
-              ],
+    return ListenableBuilder(
+      listenable: CartService.instance.plafondRemainingNotifier,
+      builder: (context, _) {
+        final blocked = CartService.instance.isPlafondBlocked;
+        final iconBg =
+            blocked ? AppColors.secondary : colors.iconButtonBackground;
+
+        return SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.sm,
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: Align(
-                  alignment: Alignment.center,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _CircleIconButton(
+                      icon: Icons.menu,
+                      onPressed: onMenuPressed ?? AppScaffold.openDrawer,
+                      backgroundColor: iconBg,
+                    ),
+                    if (showBackArrow) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      _CircleIconButton(
+                        icon: Icons.chevron_left,
+                        onPressed: onBackPressed,
+                        backgroundColor: iconBg,
+                      ),
+                    ],
+                  ],
+                ),
+                Expanded(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                     child: const _CartPill(),
                   ),
                 ),
-              ),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (showNotifications) ...[
-                  _NotificationButton(onPressed: onNotificationsPressed),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
-                _CircleIconButton(
-                  icon: Icons.search,
-                  onPressed: onSearchPressed,
-                  backgroundColor: colors.iconButtonBackground,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (showNotifications) ...[
+                      _NotificationButton(
+                        onPressed: onNotificationsPressed,
+                        backgroundColor: iconBg,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                    _CircleIconButton(
+                      icon: Icons.search,
+                      onPressed: onSearchPressed,
+                      backgroundColor: iconBg,
+                      iconSize: 14,
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -100,11 +110,13 @@ class _CircleIconButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.backgroundColor = AppColors.background,
+    this.iconSize = 20,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
   final Color backgroundColor;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +133,7 @@ class _CircleIconButton extends StatelessWidget {
           onTap: onPressed,
           customBorder: const StadiumBorder(),
           child: Center(
-            child: Icon(icon, size: 20, color: AppColors.primary),
+            child: Icon(icon, size: iconSize, color: AppColors.primary),
           ),
         ),
       ),
@@ -130,9 +142,10 @@ class _CircleIconButton extends StatelessWidget {
 }
 
 class _NotificationButton extends StatelessWidget {
-  const _NotificationButton({this.onPressed});
+  const _NotificationButton({this.onPressed, this.backgroundColor});
 
   final VoidCallback? onPressed;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +160,7 @@ class _NotificationButton extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Material(
-                color: colors.iconButtonBackground,
+                color: backgroundColor ?? colors.iconButtonBackground,
                 shape: const StadiumBorder(),
                 child: InkWell(
                   onTap: onPressed ?? () => context.push('/notifications'),
@@ -168,7 +181,7 @@ class _NotificationButton extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE53935),
+                      color: AppColors.error,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
@@ -211,17 +224,29 @@ class _CartPill extends StatelessWidget {
         final exceeded = !blocked && remaining != null && total > remaining;
 
         if (blocked) {
-          return PlafondSoldePill(
-            remaining: remaining ?? 0,
-            onTap: () => context.push('/cart'),
+          return Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: PlafondSoldePill(
+                remaining: remaining ?? 0,
+                onTap: () => context.push('/cart'),
+              ),
+            ),
           );
         }
 
-        return CartLimitPill(
-          total: total,
-          plafondMensuel: mensuel,
-          exceeded: exceeded,
-          onTap: () => context.push('/cart'),
+        return Align(
+          alignment: Alignment.center,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: CartLimitPill(
+              total: total,
+              plafondMensuel: mensuel,
+              exceeded: exceeded,
+              onTap: () => context.push('/cart'),
+            ),
+          ),
         );
       },
     );

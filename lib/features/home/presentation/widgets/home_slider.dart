@@ -1,13 +1,14 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/widgets/product_image_provider.dart';
 import 'package:my_madec/features/dashboard/domain/entities/dashboard_entity.dart';
 
-/// Figma Group427319061 — bannière 382×188, radius 9, bloc total 206.
-const _bannerHeight = 188.0;
+/// Figma Group427319061 — bloc 382×206, bannière 382×188, radius 9.
 const _sectionHeight = 206.0;
+const _bannerHeight = 188.0;
+const _indicatorStripHeight = _sectionHeight - _bannerHeight;
 const _bannerRadius = 9.0;
 
 class HomeSlider extends StatefulWidget {
@@ -88,46 +89,40 @@ class _HomeSliderState extends State<HomeSlider> {
       child: SizedBox(
         width: double.infinity,
         height: _sectionHeight,
-        child: Stack(
+        child: Column(
           children: [
-            Positioned(
-              left: 0,
-              top: 0,
-              right: 0,
+            SizedBox(
               height: _bannerHeight,
               child: PageView.builder(
                 controller: _pageController,
                 onPageChanged: (i) => setState(() => _currentPage = i),
                 itemCount: slides.length,
-                itemBuilder: (context, index) =>
-                    _SlideCard(item: slides[index]),
+                itemBuilder: (context, index) => _SlideCard(item: slides[index]),
               ),
             ),
-            if (slides.length > 1)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: _sectionHeight - _bannerHeight,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(slides.length, (i) {
-                    final active = _currentPage == i;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: active ? 24 : 8,
-                      height: 8,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: active
-                            ? AppColors.primary
-                            : AppColors.primary.withValues(alpha: 0.3),
-                      ),
-                    );
-                  }),
-                ),
-              ),
+            SizedBox(
+              height: _indicatorStripHeight,
+              child: slides.length > 1
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(slides.length, (i) {
+                        final active = _currentPage == i;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: active ? 24 : 8,
+                          height: 8,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: active
+                                ? const Color(0xFF00578F)
+                                : const Color(0xFF00578F).withValues(alpha: 0.35),
+                          ),
+                        );
+                      }),
+                    )
+                  : null,
+            ),
           ],
         ),
       ),
@@ -161,16 +156,14 @@ class _SlideCard extends StatelessWidget {
         width: double.infinity,
         height: _bannerHeight,
         child: item.isNetwork
-            ? Image.network(
-                item.source,
+            ? CachedNetworkImage(
+                imageUrl: item.source,
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: _bannerHeight,
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-                  return const Center(child: CircularProgressIndicator());
-                },
-                errorBuilder: (_, __, ___) => Image(
+                placeholder: (_, __) =>
+                    const Center(child: CircularProgressIndicator()),
+                errorWidget: (_, __, ___) => Image(
                   image: ProductImageProvider.resolve(null),
                   fit: BoxFit.cover,
                   width: double.infinity,

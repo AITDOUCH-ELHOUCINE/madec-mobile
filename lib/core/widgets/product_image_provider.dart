@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:my_madec/core/config/app_config.dart';
 import 'package:my_madec/core/theme/app_theme_extension.dart';
@@ -106,13 +107,26 @@ class _ProductThumbnailState extends State<ProductThumbnail> {
       );
     }
 
-    return Image.network(
-      urls[_urlIndex],
+    // Downsampling : décode l'image à la taille d'affichage réelle (× DPR)
+    // pour limiter la mémoire et le jank au défilement des grilles.
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    final memWidth = widget.width == null
+        ? null
+        : (widget.width! * dpr).round();
+    final memHeight = widget.height == null
+        ? null
+        : (widget.height! * dpr).round();
+
+    return CachedNetworkImage(
+      imageUrl: urls[_urlIndex],
       fit: widget.fit,
       width: widget.width,
       height: widget.height,
-      gaplessPlayback: true,
-      errorBuilder: (_, _, _) {
+      memCacheWidth: memWidth,
+      memCacheHeight: memHeight,
+      fadeInDuration: const Duration(milliseconds: 150),
+      placeholder: (_, __) => _placeholder(colors),
+      errorWidget: (_, __, ___) {
         if (_urlIndex + 1 < urls.length) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;

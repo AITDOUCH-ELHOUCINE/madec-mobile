@@ -50,7 +50,8 @@ class SavedCardsService {
     ];
   }
 
-  Future<void> add(SavedCardEntity card) async {
+  /// Returns `true` when the card was saved successfully.
+  Future<bool> add(SavedCardEntity card) async {
     if (_remote != null) {
       try {
         final created = await _remote!.createCard(
@@ -63,9 +64,9 @@ class SavedCardsService {
           created.copyWith(isSelected: true),
           ...cards.value.map((c) => c.copyWith(isSelected: false)),
         ];
-        return;
+        return true;
       } catch (_) {
-        // Fall through to local update if API unavailable.
+        return false;
       }
     }
 
@@ -74,6 +75,7 @@ class SavedCardsService {
       card.copyWith(isSelected: true),
     ];
     cards.value = next;
+    return true;
   }
 
   Future<void> remove(String id) async {

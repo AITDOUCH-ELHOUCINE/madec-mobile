@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:my_madec/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:my_madec/features/profile/presentation/widgets/phone_confirmation_widgets.dart';
 
+/// Figma Telephone — saisie du numéro + choix WhatsApp / SMS (statique).
 class EditPhonePage extends StatefulWidget {
   const EditPhonePage({super.key});
 
@@ -12,14 +11,7 @@ class EditPhonePage extends StatefulWidget {
 }
 
 class _EditPhonePageState extends State<EditPhonePage> {
-  late final TextEditingController _phoneController;
-
-  @override
-  void initState() {
-    super.initState();
-    final phone = context.read<AuthBloc>().state.user?.phone ?? '';
-    _phoneController = TextEditingController(text: phone);
-  }
+  final _phoneController = TextEditingController();
 
   @override
   void dispose() {
@@ -27,7 +19,15 @@ class _EditPhonePageState extends State<EditPhonePage> {
     super.dispose();
   }
 
-  void _confirm() {
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/profile/info');
+    }
+  }
+
+  void _continueFlow() {
     final phone = _phoneController.text.trim();
     if (phone.isEmpty) return;
     context.push('/profile/verify-phone', extra: phone);
@@ -42,13 +42,8 @@ class _EditPhonePageState extends State<EditPhonePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PhoneConfirmationAppBar(
-              onBack: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/profile/info');
-                }
-              },
+              title: 'Numéro de téléphone',
+              onBack: _goBack,
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -57,7 +52,7 @@ class _EditPhonePageState extends State<EditPhonePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Confirmez votre téléphone ',
+                      'Saisissez votre numéro\nde téléphone',
                       style: TextStyle(
                         color: Color(0xFF181725),
                         fontSize: 24,
@@ -67,7 +62,7 @@ class _EditPhonePageState extends State<EditPhonePage> {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Entrez votre numéro de téléphone pour recevoir un code par SMS et accéder à votre compte.',
+                      'Nous enverrons un code de vérification\nà 5 chiffres sur ce numéro par WhatsApp ou SMS en fonction de votre choix.',
                       style: TextStyle(
                         color: Color(0xFF252525),
                         fontSize: 16,
@@ -77,17 +72,14 @@ class _EditPhonePageState extends State<EditPhonePage> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    LabeledPhoneField(
-                      controller: _phoneController,
-                      onSubmitted: _confirm,
-                    ),
+                    PhoneHintField(controller: _phoneController),
                   ],
                 ),
               ),
             ),
-            PhoneConfirmationButton(
-              label: 'Confirmer',
-              onPressed: _confirm,
+            PhoneDualChannelActions(
+              onWhatsApp: _continueFlow,
+              onSms: _continueFlow,
             ),
           ],
         ),

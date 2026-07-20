@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class PhoneConfirmationAppBar extends StatelessWidget {
-  const PhoneConfirmationAppBar({required this.onBack, super.key});
+  const PhoneConfirmationAppBar({
+    required this.onBack,
+    this.title,
+    super.key,
+  });
 
   final VoidCallback onBack;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -13,18 +18,21 @@ class PhoneConfirmationAppBar extends StatelessWidget {
       child: Row(
         children: [
           _CircleBackButton(onPressed: onBack),
-          const Expanded(
-            child: Text(
-              'Confirmation',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFF00578F),
-                fontSize: 20,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w600,
+          if (title != null)
+            Expanded(
+              child: Text(
+                title!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF00578F),
+                  fontSize: 20,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ),
+            )
+          else
+            const Spacer(),
           const SizedBox(width: 36),
         ],
       ),
@@ -43,7 +51,7 @@ class _CircleBackButton extends StatelessWidget {
       width: 36,
       height: 36,
       child: Material(
-        color: const Color(0xFFE4EFF6),
+        color: const Color(0xFFF8F8F8),
         shape: const StadiumBorder(),
         child: InkWell(
           onTap: onPressed,
@@ -61,14 +69,17 @@ class _CircleBackButton extends StatelessWidget {
   }
 }
 
-class LabeledPhoneField extends StatelessWidget {
-  const LabeledPhoneField({
+/// Figma — champ avec hint « Téléphone », bordure #E2E8F0.
+class PhoneHintField extends StatelessWidget {
+  const PhoneHintField({
     required this.controller,
+    this.hint = 'Téléphone',
     this.onSubmitted,
     super.key,
   });
 
   final TextEditingController controller;
+  final String hint;
   final VoidCallback? onSubmitted;
 
   @override
@@ -83,32 +94,24 @@ class LabeledPhoneField extends StatelessWidget {
         fontWeight: FontWeight.w400,
         height: 1.5,
       ),
-      decoration: const InputDecoration(
-        labelText: 'Numéro de téléphone ',
-        labelStyle: TextStyle(
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(
           color: Color(0xFF64748B),
-          fontSize: 12,
-          fontFamily: 'Inter',
-          fontWeight: FontWeight.w400,
-          height: 1.33,
-          letterSpacing: 0.04,
-        ),
-        floatingLabelStyle: TextStyle(
-          color: Color(0xFF64748B),
-          fontSize: 12,
+          fontSize: 16,
           fontFamily: 'Inter',
           fontWeight: FontWeight.w400,
         ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: const EdgeInsets.all(16),
         filled: true,
         fillColor: Colors.white,
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-          borderSide: BorderSide(color: Color(0xFF00578F), width: 2),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-          borderSide: BorderSide(color: Color(0xFF00578F), width: 2),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFF00578F), width: 1.5),
         ),
       ),
       onFieldSubmitted: (_) => onSubmitted?.call(),
@@ -121,50 +124,102 @@ class PhoneConfirmationButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.outlined = false,
     super.key,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
+  final bool outlined;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: outlined
+          ? OutlinedButton(
+              onPressed: isLoading ? null : onPressed,
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFF00578F)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFF00578F),
+                  fontSize: 16,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w600,
+                  height: 1.5,
+                ),
+              ),
+            )
+          : ElevatedButton(
+              onPressed: isLoading ? null : onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00578F),
+                disabledBackgroundColor: const Color(0xFF00578F),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                elevation: 0,
+              ),
+              child: isLoading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
+            ),
+    );
+  }
+}
+
+class PhoneDualChannelActions extends StatelessWidget {
+  const PhoneDualChannelActions({
+    required this.onWhatsApp,
+    required this.onSms,
+    super.key,
+  });
+
+  final VoidCallback onWhatsApp;
+  final VoidCallback onSms;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: ElevatedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00578F),
-            disabledBackgroundColor: const Color(0xFF00578F),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            elevation: 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PhoneConfirmationButton(
+            label: 'WhatsApp',
+            onPressed: onWhatsApp,
           ),
-          child: isLoading
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w600,
-                    height: 1.5,
-                  ),
-                ),
-        ),
+          const SizedBox(height: 16),
+          PhoneConfirmationButton(
+            label: 'SMS',
+            onPressed: onSms,
+            outlined: true,
+          ),
+        ],
       ),
     );
   }
@@ -207,7 +262,8 @@ class _OtpCodeInputRowState extends State<OtpCodeInputRow> {
     }
 
     _controllers[index].text = digit;
-    _controllers[index].selection = TextSelection.collapsed(offset: digit.length);
+    _controllers[index].selection =
+        TextSelection.collapsed(offset: digit.length);
 
     if (digit.isNotEmpty && index < _length - 1) {
       _focusNodes[index + 1].requestFocus();
@@ -241,44 +297,49 @@ class _OtpCodeInputRowState extends State<OtpCodeInputRow> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var index = 0; index < _length; index++) ...[
-          if (index > 0) const SizedBox(width: 16),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 21),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFDDDDDD), width: 1.6),
-              ),
-              alignment: Alignment.center,
-              child: TextField(
-                controller: _controllers[index],
-                focusNode: _focusNodes[index],
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                maxLength: 1,
-                style: const TextStyle(
-                  color: Color(0xFF252525),
-                  fontSize: 20,
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w500,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 32),
+      child: Row(
+        children: [
+          for (var index = 0; index < _length; index++) ...[
+            if (index > 0) const SizedBox(width: 16),
+            Expanded(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 27, vertical: 21),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border:
+                      Border.all(color: const Color(0xFFE2E8F0), width: 1.6),
                 ),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  counterText: '',
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
+                alignment: Alignment.center,
+                child: TextField(
+                  controller: _controllers[index],
+                  focusNode: _focusNodes[index],
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.number,
+                  maxLength: 1,
+                  style: const TextStyle(
+                    color: Color(0xFF252525),
+                    fontSize: 20,
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w500,
+                  ),
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(
+                    counterText: '',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  onChanged: (value) => _onChanged(index, value),
                 ),
-                onChanged: (value) => _onChanged(index, value),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

@@ -24,13 +24,13 @@ class ProductAddBar extends StatelessWidget {
           onTap: blocked ? null : onTap,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: blocked ? const Color(0xFFE4EFF6) : const Color(0xFFE8F3FB),
+              color: blocked ? _disabledBg : const Color(0xFFE8F3FB),
               borderRadius: BorderRadius.circular(8),
             ),
             child: blocked
-                ? const SizedBox(height: 20)
+                ? const SizedBox(width: 16, height: 16)
                 : const Icon(
                     Icons.add,
                     color: AppColors.primary,

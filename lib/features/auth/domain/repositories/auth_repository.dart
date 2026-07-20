@@ -3,7 +3,7 @@ import 'package:my_madec/features/dashboard/domain/entities/dashboard_entity.dar
 
 abstract class AuthRepository {
   Future<AuthUserEntity> login({
-    required String email,
+    required String matricule,
     required String password,
   });
 

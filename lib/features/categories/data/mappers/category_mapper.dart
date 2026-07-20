@@ -37,8 +37,28 @@ class CategoryMapper {
       id: (json['id'] as num).toInt(),
       name: json['name'] as String? ?? '',
       parentId: parentId,
-      types: [json['name'] as String? ?? ''],
+      types: _parseNestedTypes(json),
     );
+  }
+
+  static List<String> _parseNestedTypes(Map<String, dynamic> json) {
+    final rawTypes = json['types'];
+    if (rawTypes is List && rawTypes.isNotEmpty) {
+      return rawTypes
+          .map((value) => value is String ? value : (value as Map)['name'] as String? ?? '')
+          .where((name) => name.isNotEmpty)
+          .toList();
+    }
+
+    final nested = json['sous_categories'] as List? ?? [];
+    if (nested.isNotEmpty) {
+      return nested
+          .map((value) => (value as Map<String, dynamic>)['name'] as String? ?? '')
+          .where((name) => name.isNotEmpty)
+          .toList();
+    }
+
+    return const [];
   }
 
   static List<CategoryEntity> flattenTree(List<Map<String, dynamic>> tree) {

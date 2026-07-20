@@ -1,7 +1,7 @@
 class AuthUserEntity {
   const AuthUserEntity({
     required this.id,
-    required this.email,
+    this.email,
     this.firstName,
     this.lastName,
     this.matricule,
@@ -14,7 +14,7 @@ class AuthUserEntity {
   });
 
   final int id;
-  final String email;
+  final String? email;
   final String? firstName;
   final String? lastName;
   final String? matricule;
@@ -26,7 +26,10 @@ class AuthUserEntity {
   final String? agence;
 
   String get fullName {
-    final parts = [firstName, lastName].where((e) => e != null && e.isNotEmpty);
-    return parts.isEmpty ? email : parts.join(' ');
+    final parts =
+        [firstName, lastName].whereType<String>().where((e) => e.isNotEmpty);
+    if (parts.isNotEmpty) return parts.join(' ');
+    if (email != null && email!.isNotEmpty) return email!;
+    return matricule ?? '';
   }
 }

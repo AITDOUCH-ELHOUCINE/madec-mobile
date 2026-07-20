@@ -26,6 +26,9 @@ class AppUpdateService {
       _prefs ??= await SharedPreferences.getInstance();
 
   Future<AppUpdateCheckResult> check() async {
+    if (kDebugMode) {
+      return AppUpdateCheckResult.none();
+    }
     try {
       final package = await PackageInfo.fromPlatform();
       final current = package.version;
@@ -97,10 +100,21 @@ class AppUpdateService {
     await prefs.setString(_dismissedKey, config.latestVersion);
   }
 
+  /// Schémas autorisés pour l'ouverture d'un lien de mise à jour.
+  /// Empêche l'injection d'une URL malveillante via la réponse serveur (MITM).
+  static const _allowedStoreSchemes = {
+    'https',
+    'market', // Google Play
+    'itms-apps', // App Store
+  };
+
   Future<bool> openStore(AppUpdateConfig config) async {
     final url = storeUrlFor(config);
     if (url.isEmpty) return false;
-    final uri = Uri.parse(url);
+    final uri = Uri.tryParse(url);
+    if (uri == null || !_allowedStoreSchemes.contains(uri.scheme.toLowerCase())) {
+      return false;
+    }
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 

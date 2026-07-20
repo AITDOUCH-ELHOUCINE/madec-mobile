@@ -6,9 +6,9 @@ class LoginUseCase {
   final AuthRepository _repository;
 
   Future<AuthUserEntity> call({
-    required String email,
+    required String matricule,
     required String password,
   }) {
-    return _repository.login(email: email, password: password);
+    return _repository.login(matricule: matricule, password: password);
   }
 }

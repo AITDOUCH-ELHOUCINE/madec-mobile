@@ -8,12 +8,12 @@ class AuthRemoteDataSource {
   final Dio _dio;
 
   Future<AuthResponseModel> login({
-    required String email,
+    required String matricule,
     required String password,
   }) async {
     final response = await _dio.post(
       ApiEndpoints.login,
-      data: {'email': email, 'password': password},
+      data: {'matricule': matricule, 'password': password},
     );
     return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
   }

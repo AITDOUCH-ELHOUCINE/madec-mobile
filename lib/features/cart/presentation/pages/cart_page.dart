@@ -12,7 +12,6 @@ import 'package:my_madec/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:my_madec/features/cart/presentation/bloc/cart_event.dart';
 import 'package:my_madec/features/cart/presentation/bloc/cart_state.dart';
 import 'package:my_madec/core/l10n/price_format.dart';
-import 'package:my_madec/core/widgets/cart_limit_pill.dart';
 import 'package:my_madec/features/cart/presentation/widgets/cart_remove_product_sheet.dart';
 
 // ---------------------------------------------------------------------------
@@ -37,14 +36,9 @@ class _CartPageState extends State<CartPage> {
         final s = context.s;
 
         return ListenableBuilder(
-          listenable: Listenable.merge([
-            CartService.instance.plafondRemainingNotifier,
-            CartService.instance.plafondMensuelNotifier,
-          ]),
+          listenable: CartService.instance.plafondRemainingNotifier,
           builder: (context, _) {
             final plafond = CartService.instance.plafondRemainingNotifier.value;
-            final plafondMensuel =
-                CartService.instance.plafondMensuelNotifier.value;
             final soldeRestant =
                 plafond != null ? plafond - total : null;
             final plafondExceeded =
@@ -58,7 +52,9 @@ class _CartPageState extends State<CartPage> {
         centerTitle: true,
         leading: IconButton(
           icon: Container(
-            padding: const EdgeInsets.all(8),
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: colors.iconButtonBackground,
               shape: BoxShape.circle,
@@ -86,20 +82,6 @@ class _CartPageState extends State<CartPage> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        actions: [
-          if (items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Center(
-                child: CartLimitPill(
-                  total: total,
-                  plafondMensuel: plafondMensuel,
-                  exceeded: plafondExceeded,
-                  icon: Icons.account_balance_wallet_outlined,
-                ),
-              ),
-            ),
-        ],
       ),
       body: items.isEmpty
           ? _buildEmptyCart(s)
@@ -263,7 +245,7 @@ class _CartPageState extends State<CartPage> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

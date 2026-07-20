@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:my_madec/core/l10n/app_locale.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/theme/app_spacing.dart';
@@ -136,7 +135,10 @@ class _DrawerHeader extends StatelessWidget {
       builder: (context, state) {
         final user = state.user;
         final name = user?.fullName ?? context.s.get('profile_default_user');
-        final email = user?.email ?? '';
+        final email = user?.email;
+        final subtitle = (email != null && email.isNotEmpty)
+            ? email
+            : (user?.matricule ?? '');
 
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
@@ -192,10 +194,10 @@ class _DrawerHeader extends StatelessWidget {
                   fontFamily: 'Inter',
                 ),
               ),
-              if (email.isNotEmpty) ...[
+              if (subtitle.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  email,
+                  subtitle,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,

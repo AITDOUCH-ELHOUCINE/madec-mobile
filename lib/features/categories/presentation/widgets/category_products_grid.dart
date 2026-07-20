@@ -37,7 +37,7 @@ class CategoryProductsGrid extends StatelessWidget {
         crossAxisCount: 2,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
-        mainAxisExtent: 320, // Match the height of SubcategoryProductsSection sliders
+        mainAxisExtent: ProductCardItem.cardHeight,
       ),
       itemBuilder: (context, index) {
         return ProductCardItem(

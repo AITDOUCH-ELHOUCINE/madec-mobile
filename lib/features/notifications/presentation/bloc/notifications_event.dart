@@ -41,3 +41,5 @@ class NotificationsUnreadCountUpdated extends NotificationsEvent {
 class NotificationsBadgeRefreshRequested extends NotificationsEvent {}
 
 class NotificationsPollingStarted extends NotificationsEvent {}
+
+class NotificationsPollingStopped extends NotificationsEvent {}

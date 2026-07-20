@@ -31,6 +31,10 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
     with WidgetsBindingObserver {
   Timer? _syncTimer;
   bool _isForeground = true;
+  bool _notificationsBootstrapped = false;
+
+  static const _initialSyncDelay = Duration(milliseconds: 1200);
+  static const _firebaseInitDelay = Duration(seconds: 2);
 
   @override
   void initState() {
@@ -38,15 +42,23 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(ServiceLocator.pushNotificationService.initialize());
       _startPeriodicSync();
-      _syncAppData();
+      Future<void>.delayed(_initialSyncDelay, () {
+        if (!mounted) return;
+        _syncAppData(includeHome: false);
+        _bootstrapNotifications();
+      });
+      Future<void>.delayed(_firebaseInitDelay, () {
+        if (!mounted) return;
+        unawaited(ServiceLocator.pushNotificationService.initialize());
+      });
     });
   }
 
   @override
   void dispose() {
     _syncTimer?.cancel();
+    ServiceLocator.pushNotificationService.onNotificationRefreshRequested = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -64,22 +76,53 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
       _isForeground = true;
       _syncAppData();
       ServiceLocator.pushNotificationService.syncToken();
+      // Reprend le polling fallback uniquement au premier plan.
+      if (_notificationsBootstrapped && mounted) {
+        context.read<NotificationsBloc>().add(NotificationsPollingStarted());
+      }
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached) {
       _isForeground = false;
+      // Suspend le polling en arrière-plan (les updates arrivent via FCM).
+      if (_notificationsBootstrapped && mounted) {
+        context.read<NotificationsBloc>().add(NotificationsPollingStopped());
+      }
     }
   }
 
-  void _syncAppData() {
+  void _bootstrapNotifications() {
+    if (_notificationsBootstrapped) return;
+
+    final auth = context.read<AuthBloc>();
+    if (!auth.state.isAuthenticated) return;
+
+    _notificationsBootstrapped = true;
+    final bloc = context.read<NotificationsBloc>();
+    bloc.add(const NotificationsLoadRequested(silent: true));
+    bloc.add(NotificationsPollingStarted());
+
+    // Un push FCM au premier plan rafraîchit immédiatement le badge/liste,
+    // sans attendre le prochain cycle de polling.
+    ServiceLocator.pushNotificationService.onNotificationRefreshRequested = () {
+      if (!mounted) return;
+      context.read<NotificationsBloc>().add(NotificationsBadgeRefreshRequested());
+    };
+  }
+
+  void _syncAppData({bool includeHome = true}) {
     if (!mounted) return;
 
     final auth = context.read<AuthBloc>();
     if (!auth.state.isAuthenticated) return;
 
     context.read<AuthBloc>().add(AuthUserRefreshRequested());
-    final home = context.read<HomeBloc>();
-    home.add(HomeLoadRequested(silent: home.state.data != null));
+
+    if (includeHome) {
+      final home = context.read<HomeBloc>();
+      home.add(HomeLoadRequested(silent: home.state.data != null));
+    }
+
     context.read<NotificationsBloc>().add(NotificationsBadgeRefreshRequested());
 
     context.read<CategoriesBloc>().add(const CategoriesLoadRequested(silent: true));
@@ -104,9 +147,14 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
               previous.isAuthenticated != current.isAuthenticated,
           listener: (_, state) {
             if (state.isAuthenticated) {
-              ServiceLocator.pushNotificationService.syncToken();
-              _syncAppData();
+              Future<void>.delayed(const Duration(milliseconds: 500), () {
+                if (!mounted) return;
+                unawaited(ServiceLocator.pushNotificationService.syncToken());
+                _syncAppData(includeHome: false);
+                _bootstrapNotifications();
+              });
             } else {
+              _notificationsBootstrapped = false;
               ServiceLocator.pushNotificationService.clearToken();
             }
           },

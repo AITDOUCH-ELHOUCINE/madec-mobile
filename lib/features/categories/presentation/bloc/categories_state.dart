@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:my_madec/features/categories/domain/category_display_order.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
 import 'package:my_madec/features/products/domain/entities/product_entity.dart';
 
@@ -20,7 +21,7 @@ class CategoriesState extends Equatable {
   final List<ProductEntity> categoryProducts;
 
   List<CategoryEntity> get rootCategories =>
-      categories.where((c) => c.isRoot).toList();
+      CategoryDisplayOrder.sortRoots(categories);
 
   /// Top-level categories from API (`/products/gammes`), excluding mock entries.
   List<CategoryEntity> get apiCategories =>

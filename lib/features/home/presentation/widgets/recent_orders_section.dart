@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
@@ -120,6 +121,12 @@ class _RecentOrderCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 5),
+                  SvgPicture.asset(
+                    'assets/icons/calendar-03.svg',
+                    width: 20,
+                    height: 20,
+                  ),
+                  const SizedBox(width: 8),
                   Text(
                     dateText,
                     style: const TextStyle(

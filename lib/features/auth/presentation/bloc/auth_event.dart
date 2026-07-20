@@ -9,11 +9,11 @@ abstract class AuthEvent extends Equatable {
 class AuthCheckRequested extends AuthEvent {}
 
 class AuthLoginRequested extends AuthEvent {
-  const AuthLoginRequested({required this.email, required this.password});
-  final String email;
+  const AuthLoginRequested({required this.matricule, required this.password});
+  final String matricule;
   final String password;
   @override
-  List<Object?> get props => [email, password];
+  List<Object?> get props => [matricule, password];
 }
 
 class AuthLogoutRequested extends AuthEvent {}

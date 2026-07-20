@@ -43,7 +43,7 @@ class CartLimitPill extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: 18,
+            size: 20,
             color: exceeded ? Colors.red.shade700 : Colors.white,
           ),
           const SizedBox(width: 6),
@@ -57,7 +57,7 @@ class CartLimitPill extends StatelessWidget {
                     : formatDh(total),
                 style: TextStyle(
                   color: exceeded ? Colors.red.shade700 : Colors.white,
-                  fontSize: 13,
+                  fontSize: 18,
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w700,
                   height: 1.2,
