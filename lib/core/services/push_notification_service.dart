@@ -30,6 +30,7 @@ class PushNotificationService {
   void Function()? onNotificationRefreshRequested;
 
   GoRouter? _router;
+  String? _pendingDeepLinkOrderId;
   FirebaseMessaging? _messaging;
   bool _firebaseReady = false;
   StreamSubscription<String>? _tokenRefreshSub;
@@ -83,6 +84,12 @@ class PushNotificationService {
   void setRouter(GoRouter router) {
     _router = router;
     _localNotifications.onNotificationTap = _handleDeepLink;
+    // Cold start: replay a deep link captured before the router was ready.
+    final pending = _pendingDeepLinkOrderId;
+    if (pending != null) {
+      _pendingDeepLinkOrderId = null;
+      router.push('/profile/orders/$pending');
+    }
   }
 
   Future<void> syncToken() async {
@@ -181,7 +188,11 @@ class PushNotificationService {
     final orderId = OrderIdValidator.tryParse(payload);
     if (orderId == null) return;
     final router = _router;
-    if (router == null) return;
+    if (router == null) {
+      // Notification tapped before the router was ready — replay in setRouter().
+      _pendingDeepLinkOrderId = orderId;
+      return;
+    }
     router.push('/profile/orders/$orderId');
   }
 
