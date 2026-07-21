@@ -7,6 +7,7 @@ import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/core/widgets/app_header.dart';
 import 'package:my_madec/core/widgets/friendly_error_view.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
+import 'package:my_madec/features/categories/presentation/widgets/category_grid_image.dart';
 import 'package:my_madec/shared/adapters/category_ui_adapter.dart';
 import 'package:my_madec/shared/mock/models/store_mock_models.dart';
 import '../widgets/promo_card_item.dart';
@@ -62,12 +63,6 @@ class _PromotionsPageState extends State<PromotionsPage> {
         _error = ApiErrorMapper.fromException(e);
       });
     }
-  }
-
-  ImageProvider _categoryImage(String image) {
-    if (image.startsWith('http')) return NetworkImage(image);
-    if (image.startsWith('assets/')) return AssetImage(image);
-    return AssetImage('assets/images/$image');
   }
 
   List<MockProduct> get displayedProducts {
@@ -148,28 +143,21 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                 Container(
                                   width: 60,
                                   height: 60,
-                                  padding: const EdgeInsets.all(14),
+                                  padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? const Color(0x5100578F)
                                         : colors.surface,
                                     borderRadius: BorderRadius.circular(6),
-                                    image: cat.image.isNotEmpty
-                                        ? DecorationImage(
-                                            image: _categoryImage(cat.image),
-                                            fit: BoxFit.cover,
-                                          )
-                                        : null,
                                   ),
-                                  child: cat.image.isEmpty
-                                      ? Icon(
-                                          Icons.grid_view_rounded,
-                                          color: isSelected
-                                              ? const Color(0xFF00578F)
-                                              : const Color(0xFFAEBCC4),
-                                          size: 28,
-                                        )
-                                      : null,
+                                  child: CategoryGridImage.build(
+                                    image: cat.image.isNotEmpty
+                                        ? cat.image
+                                        : null,
+                                    fit: BoxFit.contain,
+                                    width: 48,
+                                    height: 48,
+                                  ),
                                 ),
                                 const SizedBox(height: 10),
                                 SizedBox(

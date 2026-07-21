@@ -36,9 +36,13 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return ListenableBuilder(
-      listenable: CartService.instance.plafondRemainingNotifier,
+      listenable: Listenable.merge([
+        CartService.instance.plafondRemainingNotifier,
+        CartService.instance.plafondMensuelNotifier,
+      ]),
       builder: (context, _) {
-        final blocked = CartService.instance.isPlafondBlocked;
+        final remaining = CartService.instance.plafondRemainingNotifier.value;
+        final blocked = remaining != null && remaining <= 0;
         final iconBg =
             blocked ? AppColors.secondary : colors.iconButtonBackground;
 
@@ -218,18 +222,21 @@ class _CartPill extends StatelessWidget {
       ]),
       builder: (context, _) {
         final total = CartService.instance.totalNotifier.value;
-        final remaining = CartService.instance.plafondRemainingNotifier.value;
+        final remaining =
+            CartService.instance.plafondRemainingNotifier.value;
         final mensuel = CartService.instance.plafondMensuelNotifier.value;
-        final blocked = CartService.instance.isPlafondBlocked;
-        final exceeded = !blocked && remaining != null && total > remaining;
+        // Solde = remaining; fall back to mensuel only before first spent calc.
+        final solde = remaining ?? mensuel;
+        final blocked = remaining != null && remaining <= 0;
+        final exceeded = !blocked && solde != null && total > solde;
 
         if (blocked) {
           return Align(
-            alignment: Alignment.centerRight,
+            alignment: Alignment.center,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: PlafondSoldePill(
-                remaining: remaining ?? 0,
+                remaining: remaining,
                 onTap: () => context.push('/cart'),
               ),
             ),
@@ -242,7 +249,7 @@ class _CartPill extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: CartLimitPill(
               total: total,
-              plafondMensuel: mensuel,
+              solde: solde,
               exceeded: exceeded,
               onTap: () => context.push('/cart'),
             ),

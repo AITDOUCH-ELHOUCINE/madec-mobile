@@ -14,7 +14,6 @@ class CategoriesSection extends StatelessWidget {
 
   static const _itemWidth = 87.0;
   static const _thumbSize = 60.0;
-  static const _placeholderTint = Color(0x5100578F);
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +60,6 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = category.image;
-    final hasImage = image.isNotEmpty;
     final labelStyle = _labelStyle(category.name);
 
     return GestureDetector(
@@ -79,14 +77,12 @@ class _CategoryChip extends StatelessWidget {
                 child: SizedBox(
                   width: CategoriesSection._thumbSize,
                   height: CategoriesSection._thumbSize,
-                  child: hasImage
-                      ? Image(
-                          image: CategoryGridImage.resolve(image),
-                          fit: BoxFit.cover,
-                        )
-                      : const ColoredBox(
-                          color: CategoriesSection._placeholderTint,
-                        ),
+                  child: CategoryGridImage.build(
+                    image: image.isNotEmpty ? image : null,
+                    fit: BoxFit.cover,
+                    width: CategoriesSection._thumbSize,
+                    height: CategoriesSection._thumbSize,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),

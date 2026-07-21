@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_madec/features/categories/presentation/widgets/category_grid_image.dart';
 import 'package:my_madec/shared/mock/models/store_mock_models.dart';
 
 class CategoryFilterSlider extends StatelessWidget {
@@ -12,12 +13,6 @@ class CategoryFilterSlider extends StatelessWidget {
   final List<MockCategory> categories;
   final int selectedCategoryId;
   final ValueChanged<MockCategory> onCategorySelected;
-
-  ImageProvider _categoryImage(String image) {
-    if (image.startsWith('http')) return NetworkImage(image);
-    if (image.startsWith('assets/')) return AssetImage(image);
-    return AssetImage('assets/images/$image');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,28 +51,19 @@ class CategoryFilterSlider extends StatelessWidget {
                     Container(
                       width: 60,
                       height: 60,
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? const Color(0x5100578F)
                             : Colors.white,
                         borderRadius: BorderRadius.circular(6),
-                        image: cat.image.isNotEmpty
-                            ? DecorationImage(
-                                image: _categoryImage(cat.image),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
                       ),
-                      child: cat.image.isEmpty
-                          ? Icon(
-                              Icons.grid_view_rounded,
-                              color: isSelected
-                                  ? const Color(0xFF00578F)
-                                  : const Color(0xFFAEBCC4),
-                              size: 28,
-                            )
-                          : null,
+                      child: CategoryGridImage.build(
+                        image: cat.image.isNotEmpty ? cat.image : null,
+                        fit: BoxFit.contain,
+                        width: 48,
+                        height: 48,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     SizedBox(

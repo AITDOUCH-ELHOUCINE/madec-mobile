@@ -3,11 +3,11 @@ import 'package:my_madec/core/l10n/price_format.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/theme/app_radius.dart';
 
-/// Pill showing cart total vs monthly plafond (e.g. header or cart page).
+/// Header / cart pill: `panier / solde` (solde = API `remaining`).
 class CartLimitPill extends StatelessWidget {
   const CartLimitPill({
     required this.total,
-    required this.plafondMensuel,
+    required this.solde,
     required this.exceeded,
     this.icon = Icons.shopping_cart_outlined,
     this.onTap,
@@ -15,17 +15,21 @@ class CartLimitPill extends StatelessWidget {
   });
 
   final double total;
-  final double? plafondMensuel;
+
+  /// Solde restant (`remaining` from GET /users/me/plafond). Null = unlimited.
+  final double? solde;
   final bool exceeded;
   final IconData icon;
   final VoidCallback? onTap;
 
-  static String formatDh(double value) => PriceFormat.dh(value);
+  /// Plain "1 234,56 DH" without nested Unicode isolates (safe in RTL header).
+  static String _dh(double value) =>
+      '${PriceFormat.amount(value)} DH';
 
   @override
   Widget build(BuildContext context) {
-    final limit = plafondMensuel;
-    final showLimit = limit != null && limit > 0;
+    final showSolde = solde != null && solde! > 0;
+    final label = showSolde ? '${_dh(total)} / ${_dh(solde!)}' : _dh(total);
 
     final child = Container(
       height: 36,
@@ -47,23 +51,17 @@ class CartLimitPill extends StatelessWidget {
             color: exceeded ? Colors.red.shade700 : Colors.white,
           ),
           const SizedBox(width: 6),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: PriceFormat.text(
-                showLimit
-                    ? '${formatDh(total)} / ${formatDh(limit)}'
-                    : formatDh(total),
-                style: TextStyle(
-                  color: exceeded ? Colors.red.shade700 : Colors.white,
-                  fontSize: 18,
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                  letterSpacing: 0.05,
-                ),
-              ),
+          PriceFormat.text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.visible,
+            style: TextStyle(
+              color: exceeded ? Colors.red.shade700 : Colors.white,
+              fontSize: 16,
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              letterSpacing: 0.05,
             ),
           ),
         ],

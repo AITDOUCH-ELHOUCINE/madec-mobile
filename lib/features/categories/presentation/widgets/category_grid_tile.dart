@@ -30,8 +30,6 @@ class CategoryGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = image != null && image!.isNotEmpty;
-
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(_imageRadius),
@@ -51,12 +49,10 @@ class CategoryGridTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(_imageRadius),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
-                    child: hasImage
-                        ? Image(
-                            image: CategoryGridImage.resolve(image),
-                            fit: BoxFit.contain,
-                          )
-                        : const SizedBox.shrink(),
+                    child: CategoryGridImage.build(
+                      image: image,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),

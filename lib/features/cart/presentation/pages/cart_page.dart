@@ -239,7 +239,6 @@ class _CartPageState extends State<CartPage> {
   // -------------------------------------------------------------------------
   Widget _buildProductCard(CartItemEntity item) {
     final colors = context.appColors;
-    final imageProvider = ProductImageProvider.resolve(item.imagePath);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -251,17 +250,12 @@ class _CartPageState extends State<CartPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Product image
-          Container(
+          ProductThumbnail(
+            imagePath: item.imagePath,
             width: 64,
             height: 64,
-            decoration: BoxDecoration(
-              color: ProductImageProvider.imageBackground,
-              borderRadius: BorderRadius.circular(6),
-              image: DecorationImage(
-                image: imageProvider,
-                fit: BoxFit.contain,
-              ),
-            ),
+            fit: BoxFit.contain,
+            borderRadius: BorderRadius.circular(6),
           ),
           const SizedBox(width: 16),
 

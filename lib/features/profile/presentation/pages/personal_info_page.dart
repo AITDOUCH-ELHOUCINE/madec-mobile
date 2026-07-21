@@ -73,19 +73,20 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                   svgPath: 'assets/icons/navigation-bar/user-circle-02.svg',
                   title: user?.fullName ?? 'Utilisateur',
                 ),
-                _buildInfoItem(
-                  icon: Icons.email_outlined,
-                  title: user?.email ?? '—',
-                ),
+                if (user?.matricule != null && user!.matricule!.isNotEmpty)
+                  _buildInfoItem(
+                    svgPath: 'assets/icons/navigation-bar/identity-card.svg',
+                    title: user.matricule!,
+                  ),
+                if (user?.email != null && user!.email!.isNotEmpty)
+                  _buildInfoItem(
+                    icon: Icons.email_outlined,
+                    title: user.email!,
+                  ),
                 _buildInfoItem(
                   svgPath: 'assets/icons/navigation-bar/phone-check.svg',
                   title: _valueOrPlaceholder(user?.phone),
                 ),
-                if (user?.matricule != null && user!.matricule!.isNotEmpty)
-                  _buildInfoItem(
-                    svgPath: 'assets/icons/navigation-bar/user-circle-02.svg',
-                    title: user.matricule!,
-                  ),
                 ..._optionalInfoItems(user),
                 _buildActionItem(
                   svgPath: 'assets/icons/navigation-bar/phone-check.svg',

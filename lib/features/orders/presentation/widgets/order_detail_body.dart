@@ -351,23 +351,12 @@ class _OrderLineRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          ProductThumbnail(
+            imagePath: line.imagePath,
             width: 64,
             height: 64,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Image(
-              image: ProductImageProvider.resolve(line.imagePath),
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const Icon(
-                Icons.image_outlined,
-                color: Color(0xFF7C7C7C),
-                size: 22,
-              ),
-            ),
+            fit: BoxFit.contain,
+            borderRadius: BorderRadius.circular(6),
           ),
           const SizedBox(width: 16),
           Expanded(

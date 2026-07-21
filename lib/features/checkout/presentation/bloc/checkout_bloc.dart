@@ -40,6 +40,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       CartService.instance.setPlafond(
         remaining: plafond.remaining,
         mensuel: plafond.plafondMensuel,
+        overwrite: true,
       );
     } catch (_) {}
   }

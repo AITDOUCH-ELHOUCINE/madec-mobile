@@ -10,9 +10,55 @@ class PlafondEntity {
     this.remaining,
   });
 
+  /// Monthly credit ceiling set in back-office (`PATCH /users/{id}/plafond`).
+  /// `null` = unlimited (no plafond enforcement).
   final double? plafondMensuel;
+
+  /// Σ dueamount of non-cancelled orders in the current calendar month.
   final double spentThisMonth;
+
+  /// Solde = max(0, plafond_mensuel − spent). `null` when unlimited.
   final double? remaining;
+
+  /// Parses `GET /users/me/plafond` (and dashboard `plafond` block).
+  ///
+  /// ```json
+  /// {
+  ///   "plafond_mensuel": 5000.0,
+  ///   "spent_this_month": 1200.5,
+  ///   "remaining": 3799.5
+  /// }
+  /// ```
+  factory PlafondEntity.fromJson(Map<String, dynamic> json) {
+    final nested = json['plafond'];
+    final source = nested is Map<String, dynamic>
+        ? nested
+        : (nested is Map ? Map<String, dynamic>.from(nested) : json);
+
+    final mensuel = _asDouble(source['plafond_mensuel']);
+    final spent = _asDouble(source['spent_this_month']) ?? 0;
+    // Backend always sends remaining when plafond_mensuel is set.
+    // If missing, derive locally: max(0, mensuel - spent).
+    var remaining = _asDouble(source['remaining']);
+    if (remaining == null && mensuel != null) {
+      remaining = (mensuel - spent).clamp(0, double.infinity);
+    }
+
+    return PlafondEntity(
+      plafondMensuel: mensuel,
+      spentThisMonth: spent,
+      remaining: remaining,
+    );
+  }
+
+  static double? _asDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value.trim().replaceAll(',', '.'));
+    }
+    return null;
+  }
 }
 
 class BannerEntity {

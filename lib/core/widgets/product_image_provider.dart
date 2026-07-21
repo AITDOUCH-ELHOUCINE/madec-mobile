@@ -109,19 +109,16 @@ class _ProductThumbnailState extends State<ProductThumbnail> {
 
     // Downsampling : décode l'image à la taille d'affichage réelle (× DPR)
     // pour limiter la mémoire et le jank au défilement des grilles.
+    // Skip when width/height is infinity (e.g. double.infinity) — .round() would throw.
     final dpr = MediaQuery.of(context).devicePixelRatio;
-    final memWidth = widget.width == null
-        ? null
-        : (widget.width! * dpr).round();
-    final memHeight = widget.height == null
-        ? null
-        : (widget.height! * dpr).round();
+    final memWidth = _memCachePx(widget.width, dpr);
+    final memHeight = _memCachePx(widget.height, dpr);
 
     return CachedNetworkImage(
       imageUrl: urls[_urlIndex],
       fit: widget.fit,
-      width: widget.width,
-      height: widget.height,
+      width: widget.width?.isFinite == true ? widget.width : null,
+      height: widget.height?.isFinite == true ? widget.height : null,
       memCacheWidth: memWidth,
       memCacheHeight: memHeight,
       fadeInDuration: const Duration(milliseconds: 150),
@@ -138,12 +135,23 @@ class _ProductThumbnailState extends State<ProductThumbnail> {
     );
   }
 
+  static int? _memCachePx(double? size, double dpr) {
+    if (size == null || !size.isFinite || size <= 0) return null;
+    return (size * dpr).round();
+  }
+
   Widget _placeholder(AppThemeExtension colors) {
-    return Center(
-      child: Icon(
-        Icons.image_outlined,
-        color: colors.textMuted,
-        size: 22,
+    return Image.asset(
+      ProductImageProvider.defaultAsset,
+      fit: widget.fit,
+      width: widget.width,
+      height: widget.height,
+      errorBuilder: (_, _, _) => Center(
+        child: Icon(
+          Icons.image_outlined,
+          color: colors.textMuted,
+          size: 22,
+        ),
       ),
     );
   }

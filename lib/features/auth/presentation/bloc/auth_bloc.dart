@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_madec/core/l10n/app_strings.dart';
 import 'package:my_madec/core/network/api_error_mapper.dart';
 import 'package:my_madec/core/services/cart_service.dart';
+import 'package:my_madec/features/auth/domain/entities/auth_user_entity.dart';
 import 'package:my_madec/features/auth/domain/usecases/change_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/check_auth_status_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/forgot_password_usecase.dart';
@@ -50,14 +51,27 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final UpdateProfileUseCase _updateProfileUseCase;
   final GetPlafondUseCase _getPlafondUseCase;
 
-  Future<void> _syncPlafond() async {
+  Future<void> _syncPlafond({AuthUserEntity? fallbackUser}) async {
     try {
+      // Source of truth: GET /users/me/plafond
+      // remaining = solde = max(0, plafond_mensuel - spent_this_month)
+      // plafond_mensuel null → unlimited (remaining null)
       final plafond = await _getPlafondUseCase();
       CartService.instance.setPlafond(
         remaining: plafond.remaining,
         mensuel: plafond.plafondMensuel,
+        overwrite: true,
       );
-    } catch (_) {}
+    } catch (_) {
+      final mensuel = fallbackUser?.plafondMensuel;
+      if (mensuel != null) {
+        CartService.instance.setPlafond(
+          remaining: mensuel,
+          mensuel: mensuel,
+          overwrite: true,
+        );
+      }
+    }
   }
 
   Future<void> _onCheck(AuthCheckRequested event, Emitter<AuthState> emit) async {
@@ -67,7 +81,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return;
     }
     final user = await _getCurrentUserUseCase();
-    await _syncPlafond();
+    await _syncPlafond(fallbackUser: user);
     emit(state.copyWith(isAuthenticated: true, user: user));
   }
 
@@ -78,7 +92,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         matricule: event.matricule,
         password: event.password,
       );
-      await _syncPlafond();
+      // Seed header immediately so solde is visible before plafond API returns.
+      if (user.plafondMensuel != null) {
+        CartService.instance.setPlafond(
+          remaining: user.plafondMensuel,
+          mensuel: user.plafondMensuel,
+          overwrite: true,
+        );
+      }
+      await _syncPlafond(fallbackUser: user);
       emit(state.copyWith(isLoading: false, isAuthenticated: true, user: user));
     } catch (e) {
       emit(state.copyWith(
@@ -91,7 +113,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onLogout(AuthLogoutRequested event, Emitter<AuthState> emit) async {
     await _logoutUseCase();
-    CartService.instance.setPlafond();
+    CartService.instance.setPlafond(clear: true);
     emit(state.copyWith(isAuthenticated: false, user: null));
   }
 
@@ -101,7 +123,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     final user = await _getCurrentUserUseCase();
     if (user != null) {
-      await _syncPlafond();
+      await _syncPlafond(fallbackUser: user);
       emit(state.copyWith(user: user, isAuthenticated: true));
     }
   }

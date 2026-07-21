@@ -16,10 +16,11 @@ class UserProfileSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = user?.fullName ?? context.s.get('profile_default_user');
+    final matricule = user?.matricule;
     final email = user?.email;
-    final subtitle = (email != null && email.isNotEmpty)
-        ? email
-        : (user?.matricule ?? '');
+    final subtitle = (matricule != null && matricule.isNotEmpty)
+        ? matricule
+        : (email != null && email.isNotEmpty ? email : '');
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
     if (compact) {

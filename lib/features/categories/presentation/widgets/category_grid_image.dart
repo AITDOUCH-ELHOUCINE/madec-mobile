@@ -14,4 +14,25 @@ class CategoryGridImage {
     }
     return const AssetImage(CategoryMapper.defaultImageAsset);
   }
+
+  /// Image with automatic fallback to [CategoryMapper.defaultImageAsset].
+  static Widget build({
+    required String? image,
+    BoxFit fit = BoxFit.contain,
+    double? width,
+    double? height,
+  }) {
+    return Image(
+      image: resolve(image),
+      fit: fit,
+      width: width,
+      height: height,
+      errorBuilder: (_, _, _) => Image.asset(
+        CategoryMapper.defaultImageAsset,
+        fit: fit,
+        width: width,
+        height: height,
+      ),
+    );
+  }
 }

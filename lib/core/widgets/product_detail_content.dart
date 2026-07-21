@@ -59,10 +59,14 @@ class _ProductDetailContentState extends State<ProductDetailContent> {
               decoration: BoxDecoration(
                 color: ProductImageProvider.imageBackground,
                 borderRadius: BorderRadius.circular(6),
-                image: DecorationImage(
-                  image: ProductImageProvider.resolve(widget.product.image),
-                  fit: BoxFit.contain,
-                ),
+              ),
+              child: ProductThumbnail(
+                imagePath: widget.product.image,
+                width: double.infinity,
+                height: 196,
+                fit: BoxFit.contain,
+                borderRadius: BorderRadius.circular(6),
+                backgroundColor: ProductImageProvider.imageBackground,
               ),
             ),
             const SizedBox(height: 24),

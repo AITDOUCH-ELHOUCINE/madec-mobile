@@ -24,17 +24,24 @@ class DashboardRemoteDataSource {
     return DashboardEntity(
       user: AuthUserEntity(
         id: (userJson['id'] as num).toInt(),
-        email: userJson['email'] as String? ?? '',
+        email: userJson['email'] as String?,
+        matricule: userJson['matricule'] as String?,
         firstName: (userJson['full_name'] as String?)?.split(' ').first,
         lastName: (userJson['full_name'] as String?)?.split(' ').skip(1).join(' '),
         role: userJson['role'] as String? ?? 'acheteur',
         paymentMode: userJson['payment_mode'] as String? ?? 'especes',
+        plafondMensuel: _asDouble(userJson['plafond_mensuel']) ??
+            _asDouble(userJson['plafondMensuel']) ??
+            _asDouble(plafondJson['plafond_mensuel']) ??
+            _asDouble(plafondJson['remaining']) ??
+            _asDouble(plafondJson['solde']),
       ),
-      plafond: PlafondEntity(
-        plafondMensuel: (plafondJson['plafond_mensuel'] as num?)?.toDouble(),
-        spentThisMonth: (plafondJson['spent_this_month'] as num?)?.toDouble() ?? 0,
-        remaining: (plafondJson['remaining'] as num?)?.toDouble(),
-      ),
+      plafond: PlafondEntity.fromJson({
+        ...plafondJson,
+        if (userJson['plafond_mensuel'] != null)
+          'plafond_mensuel':
+              plafondJson['plafond_mensuel'] ?? userJson['plafond_mensuel'],
+      }),
       recentOrders: ordersJson.map(_mapOrder).toList(),
       banners: bannersJson.map(_mapBanner).toList(),
       newArrivals: newArrivalsJson
@@ -87,5 +94,14 @@ class DashboardRemoteDataSource {
       linkUrl: json['link_url'] as String?,
       position: (json['position'] as num?)?.toInt() ?? 0,
     );
+  }
+
+  static double? _asDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value.trim().replaceAll(',', '.'));
+    }
+    return null;
   }
 }

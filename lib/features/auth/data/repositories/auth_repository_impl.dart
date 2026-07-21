@@ -84,11 +84,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<PlafondEntity> getPlafond() async {
     final json = await _remote.getPlafond();
-    return PlafondEntity(
-      plafondMensuel: (json['plafond_mensuel'] as num?)?.toDouble(),
-      spentThisMonth: (json['spent_this_month'] as num?)?.toDouble() ?? 0,
-      remaining: (json['remaining'] as num?)?.toDouble(),
-    );
+    return PlafondEntity.fromJson(json);
   }
 
   @override

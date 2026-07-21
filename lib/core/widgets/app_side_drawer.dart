@@ -135,10 +135,11 @@ class _DrawerHeader extends StatelessWidget {
       builder: (context, state) {
         final user = state.user;
         final name = user?.fullName ?? context.s.get('profile_default_user');
+        final matricule = user?.matricule;
         final email = user?.email;
-        final subtitle = (email != null && email.isNotEmpty)
-            ? email
-            : (user?.matricule ?? '');
+        final subtitle = (matricule != null && matricule.isNotEmpty)
+            ? matricule
+            : (email != null && email.isNotEmpty ? email : '');
 
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),

@@ -80,19 +80,18 @@ class PromoCardItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          SizedBox(
             height: 115,
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: ProductImageProvider.imageBackground,
-              borderRadius: BorderRadius.circular(6),
-              image: DecorationImage(
-                image: ProductImageProvider.resolve(product.image),
-                fit: BoxFit.contain,
-              ),
-            ),
             child: Stack(
               children: [
+                ProductThumbnail(
+                  imagePath: product.image,
+                  width: double.infinity,
+                  height: 115,
+                  fit: BoxFit.contain,
+                  borderRadius: BorderRadius.circular(6),
+                ),
                 if (showNewBadge)
                   Positioned(
                     left: 0,

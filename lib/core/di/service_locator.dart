@@ -178,7 +178,10 @@ class ServiceLocator {
 
   static CartBloc createCartBloc() => CartBloc(cartRepository)..add(CartStarted());
 
-  static HomeBloc createHomeBloc() => HomeBloc(homeRepository);
+  static HomeBloc createHomeBloc() => HomeBloc(
+        homeRepository,
+        getPlafondUseCase: getPlafondUseCase,
+      );
 
   static CategoriesBloc createCategoriesBloc() => CategoriesBloc(categoriesRepository);
 
