@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/services/cart_service.dart';
 
@@ -25,7 +26,11 @@ class PlafondBlockedBanner extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.lock_outline, color: _fg, size: 26),
+              SvgPicture.asset(
+                'assets/icons/navigation-bar/Vector.svg',
+                width: 26,
+                height: 26,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

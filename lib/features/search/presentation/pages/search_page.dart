@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/di/service_locator.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/network/api_error_mapper.dart';
-import 'package:my_madec/core/widgets/app_header.dart';
+import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/widgets/friendly_error_view.dart';
 import 'package:my_madec/features/categories/presentation/widgets/category_products_grid.dart';
 import 'package:my_madec/shared/adapters/category_ui_adapter.dart';
@@ -78,6 +78,14 @@ class _SearchPageState extends State<SearchPage> {
 
   List<MockProduct> get _displayedProducts => _allProducts;
 
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasQuery = _controller.text.trim().isNotEmpty;
@@ -85,16 +93,33 @@ class _SearchPageState extends State<SearchPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F8),
-      appBar: AppHeader(
-        showBackArrow: true,
-        onBackPressed: () {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        },
-        onSearchPressed: () => _focusNode.requestFocus(),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(68),
+        child: SafeArea(
+          bottom: false,
+          child: Container(
+            color: Colors.white,
+            padding: const EdgeInsets.all(16),
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: Material(
+                color: AppColors.secondary,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  onTap: _goBack,
+                  customBorder: const StadiumBorder(),
+                  child: const Icon(
+                    Icons.chevron_left,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -79,7 +79,11 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                    child: const _CartPill(),
+                    child: _CartPill(
+                      alignment: !showBackArrow && !showNotifications
+                          ? Alignment.centerRight
+                          : Alignment.center,
+                    ),
                   ),
                 ),
                 Row(
@@ -210,7 +214,9 @@ class _NotificationButton extends StatelessWidget {
 }
 
 class _CartPill extends StatelessWidget {
-  const _CartPill();
+  const _CartPill({this.alignment = Alignment.center});
+
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +238,7 @@ class _CartPill extends StatelessWidget {
 
         if (blocked) {
           return Align(
-            alignment: Alignment.center,
+            alignment: alignment,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: PlafondSoldePill(
@@ -244,7 +250,7 @@ class _CartPill extends StatelessWidget {
         }
 
         return Align(
-          alignment: Alignment.center,
+          alignment: alignment,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: CartLimitPill(

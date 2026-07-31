@@ -104,7 +104,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         children: [
                           _ProfileMenuItem(
                             title: s.get('profile_personal_info'),
-                            iconAsset: 'assets/icons/navigation-bar/user-circle-02.svg',
+                            iconAsset:
+                                'assets/icons/navigation-bar/identity-card (2).svg',
                             onTap: () => context.push('/profile/info'),
                           ),
                           _ProfileMenuItem(
@@ -123,7 +124,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               return _ProfileMenuItem(
                                 title: s.get('profile_dark_mode'),
                                 icon: isDark ? Icons.dark_mode : Icons.dark_mode_outlined,
-                                trailing: Switch.adaptive(
+                                trailing: _ProfileToggle(
                                   value: isDark,
                                   onChanged: (value) =>
                                       context.read<ThemeCubit>().setDarkMode(value),
@@ -392,6 +393,66 @@ class _ProfileMenuItem extends StatelessWidget {
                 size: 20,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileToggle extends StatelessWidget {
+  const _ProfileToggle({
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final background =
+        value ? AppColors.primary : const Color(0xFFE2E8F0);
+
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(40),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(40),
+        ),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: Row(
+            key: ValueKey(value),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: value ? Colors.transparent : Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: value ? Colors.white : Colors.transparent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -9,7 +9,8 @@ class ProductAddBar extends StatelessWidget {
 
   final VoidCallback onTap;
 
-  static const _disabledBg = Color(0xFFE4EFF6);
+  static const _disabledBg = Color(0xFFFFC9CF);
+  static const _disabledFg = Color(0xFFEB001B);
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +30,11 @@ class ProductAddBar extends StatelessWidget {
               color: blocked ? _disabledBg : const Color(0xFFE8F3FB),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: blocked
-                ? const SizedBox(width: 16, height: 16)
-                : const Icon(
-                    Icons.add,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
+            child: Icon(
+              Icons.add,
+              color: blocked ? _disabledFg : AppColors.primary,
+              size: 20,
+            ),
           ),
         );
       },

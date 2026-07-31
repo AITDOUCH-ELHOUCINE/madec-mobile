@@ -130,7 +130,7 @@ class _RecentOrderCard extends StatelessWidget {
                   Text(
                     dateText,
                     style: const TextStyle(
-                      color: Color(0xFFB2BBC0),
+                      color: Color(0xFFB2BBC1),
                       fontSize: 14,
                       fontFamily: 'Inter',
                       fontWeight: FontWeight.w500,

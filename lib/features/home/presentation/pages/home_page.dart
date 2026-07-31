@@ -56,11 +56,8 @@ class _HomePageState extends State<HomePage> {
       child: ListenableBuilder(
         listenable: CartService.instance.plafondRemainingNotifier,
         builder: (context, _) {
-          final blocked = CartService.instance.isPlafondBlocked;
-
           return Scaffold(
-            backgroundColor:
-                blocked ? Colors.white : context.appColors.background,
+            backgroundColor: context.appColors.background,
             appBar: AppHeader(
               showBackArrow: false,
               showNotifications: false,
@@ -97,7 +94,7 @@ class _HomePageState extends State<HomePage> {
                         padding: EdgeInsets.zero,
                         children: [
                           const PlafondBlockedBanner(),
-                          if (!blocked) const SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           HomeSlider(banners: data.banners),
                           RecentOrdersSection(orders: data.recentOrders),
                           HomePromotionsSection(products: data.promotions),

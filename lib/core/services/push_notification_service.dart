@@ -30,7 +30,7 @@ class PushNotificationService {
   void Function()? onNotificationRefreshRequested;
 
   GoRouter? _router;
-  String? _pendingDeepLinkOrderId;
+  int? _pendingDeepLinkOrderId;
   FirebaseMessaging? _messaging;
   bool _firebaseReady = false;
   StreamSubscription<String>? _tokenRefreshSub;

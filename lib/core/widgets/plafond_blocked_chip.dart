@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/services/cart_service.dart';
 
@@ -45,7 +46,11 @@ class PlafondBlockedChip extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_outline, color: Colors.white, size: 26),
+                    SvgPicture.asset(
+                      'assets/icons/navigation-bar/Group 427319067.svg',
+                      width: 26,
+                      height: 26,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(

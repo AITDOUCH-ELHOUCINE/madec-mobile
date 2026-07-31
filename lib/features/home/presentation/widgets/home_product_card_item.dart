@@ -196,7 +196,7 @@ class HomeProductCardItem extends StatelessWidget {
                   letterSpacing: 0.10,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
               ProductAddBar(
                 onTap: () {
                   showModalBottomSheet(

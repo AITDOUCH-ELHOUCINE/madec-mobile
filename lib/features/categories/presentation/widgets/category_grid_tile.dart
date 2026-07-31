@@ -14,7 +14,7 @@ class CategoryGridTile extends StatelessWidget {
   final String? image;
   final VoidCallback onTap;
 
-  static const _imageRadius = 12.0;
+  static const _imageRadius = 16.0;
   static const _imageBg = Color(0xFFF3F4F6);
 
   static TextStyle _titleStyle(String name) {
