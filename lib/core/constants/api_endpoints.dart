@@ -36,6 +36,9 @@ class ApiEndpoints {
   static const paymentMethods = '/payment-methods';
   static const cards = '/cards';
 
+  // Settings (admin-editable business rules)
+  static const settingsCashFeeRate = '/settings/cash-fee-rate';
+
   // Banners
   static const banners = '/banners';
 

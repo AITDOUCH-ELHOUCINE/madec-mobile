@@ -11,6 +11,7 @@ class CheckoutState extends Equatable {
     this.cartSubtotal = 0,
     this.fixedTax = 0,
     this.dueAmount = 0,
+    this.cashFeeRate = AppConfig.fixedTaxRate,
     this.errorMessage,
     this.completedOrders = const [],
   });
@@ -22,6 +23,9 @@ class CheckoutState extends Equatable {
   final double cartSubtotal;
   final double fixedTax;
   final double dueAmount;
+
+  /// Espèces fee rate (fraction, 0.25 = 25%) sourced from the backend at load.
+  final double cashFeeRate;
   final String? errorMessage;
   final List<OrderEntity> completedOrders;
 
@@ -35,6 +39,7 @@ class CheckoutState extends Equatable {
     double? cartSubtotal,
     double? fixedTax,
     double? dueAmount,
+    double? cashFeeRate,
     String? errorMessage,
     List<OrderEntity>? completedOrders,
   }) {
@@ -48,6 +53,7 @@ class CheckoutState extends Equatable {
       cartSubtotal: cartSubtotal ?? this.cartSubtotal,
       fixedTax: fixedTax ?? this.fixedTax,
       dueAmount: dueAmount ?? this.dueAmount,
+      cashFeeRate: cashFeeRate ?? this.cashFeeRate,
       errorMessage: errorMessage,
       completedOrders: completedOrders ?? this.completedOrders,
     );
@@ -56,10 +62,11 @@ class CheckoutState extends Equatable {
   static ({double fixedTax, double dueAmount}) computeTax(
     double subtotal,
     String? paymentMode,
+    double rate,
   ) {
     if (paymentMode == 'especes') {
       final tax = double.parse(
-        (subtotal * AppConfig.fixedTaxRate).toStringAsFixed(2),
+        (subtotal * rate).toStringAsFixed(2),
       );
       return (fixedTax: tax, dueAmount: subtotal + tax);
     }
@@ -75,6 +82,7 @@ class CheckoutState extends Equatable {
         cartSubtotal,
         fixedTax,
         dueAmount,
+        cashFeeRate,
         errorMessage,
         completedOrders,
       ];

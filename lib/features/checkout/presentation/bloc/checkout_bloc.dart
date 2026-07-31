@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
+import 'package:my_madec/core/config/app_config.dart';
 import 'package:my_madec/core/l10n/app_strings.dart';
 import 'package:my_madec/core/network/api_error_mapper.dart';
 import 'package:my_madec/core/services/cart_service.dart';
@@ -56,32 +57,37 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     ));
     final subtotal = _cartRepository.total;
     await _refreshPlafond();
+    final remote = _paymentRemoteDataSource;
+    // Never blocks checkout: getCashFeeRate falls back to AppConfig.fixedTaxRate.
+    final rate =
+        remote != null ? await remote.getCashFeeRate() : AppConfig.fixedTaxRate;
     try {
-      final remote = _paymentRemoteDataSource;
       final methods = remote != null
           ? await remote.getMyPaymentMethods()
           : const ['especes'];
       final normalized = methods.isEmpty ? const ['especes'] : methods;
-      final tax = CheckoutState.computeTax(subtotal, null);
+      final tax = CheckoutState.computeTax(subtotal, null, rate);
       emit(
         state.copyWith(
           isLoading: false,
           paymentMethods: normalized,
           selectedPaymentMode: null,
           cartSubtotal: subtotal,
+          cashFeeRate: rate,
           fixedTax: tax.fixedTax,
           dueAmount: tax.dueAmount,
           errorMessage: null,
         ),
       );
     } catch (_) {
-      final tax = CheckoutState.computeTax(subtotal, null);
+      final tax = CheckoutState.computeTax(subtotal, null, rate);
       emit(
         state.copyWith(
           isLoading: false,
           paymentMethods: const ['carte', 'especes'],
           selectedPaymentMode: null,
           cartSubtotal: subtotal,
+          cashFeeRate: rate,
           fixedTax: tax.fixedTax,
           dueAmount: tax.dueAmount,
           errorMessage: null,
@@ -94,7 +100,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     CheckoutPaymentModeChanged event,
     Emitter<CheckoutState> emit,
   ) {
-    final tax = CheckoutState.computeTax(state.cartSubtotal, event.mode);
+    final tax =
+        CheckoutState.computeTax(state.cartSubtotal, event.mode, state.cashFeeRate);
     emit(state.copyWith(
       selectedPaymentMode: event.mode,
       fixedTax: tax.fixedTax,
@@ -121,7 +128,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
     final paymentMode = event.paymentMode ?? state.selectedPaymentMode;
     final dueAmount =
-        CheckoutState.computeTax(state.cartSubtotal, paymentMode).dueAmount;
+        CheckoutState.computeTax(state.cartSubtotal, paymentMode, state.cashFeeRate)
+            .dueAmount;
     final plafondError = _plafondExceededMessage(dueAmount);
     if (plafondError != null) {
       emit(state.copyWith(errorMessage: plafondError));
