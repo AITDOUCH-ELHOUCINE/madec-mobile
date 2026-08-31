@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/theme/app_spacing.dart';
-import 'package:my_madec/core/theme/theme_cubit.dart';
 import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_event.dart';
@@ -83,22 +82,6 @@ class AppSideDrawer extends StatelessWidget {
                     icon: Icons.credit_card_outlined,
                     label: context.s.get('drawer_payment'),
                     onTap: () => _go(context, '/profile/cards'),
-                  ),
-                  BlocBuilder<ThemeCubit, ThemeMode>(
-                    builder: (context, themeMode) {
-                      return _DrawerItem(
-                        icon: themeMode == ThemeMode.dark
-                            ? Icons.dark_mode
-                            : Icons.dark_mode_outlined,
-                        label: context.s.get('profile_dark_mode'),
-                        trailing: Switch.adaptive(
-                          value: themeMode == ThemeMode.dark,
-                          onChanged: (v) =>
-                              context.read<ThemeCubit>().setDarkMode(v),
-                        ),
-                        onTap: () => context.read<ThemeCubit>().toggle(),
-                      );
-                    },
                   ),
                 ],
               ),

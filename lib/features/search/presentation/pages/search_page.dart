@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/di/service_locator.dart';
@@ -8,6 +10,10 @@ import 'package:my_madec/core/widgets/friendly_error_view.dart';
 import 'package:my_madec/features/categories/presentation/widgets/category_products_grid.dart';
 import 'package:my_madec/shared/adapters/category_ui_adapter.dart';
 import 'package:my_madec/shared/mock/models/store_mock_models.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _recentSearchesKey = 'search_recent_terms';
+const _recentSearchesMax = 8;
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -23,11 +29,53 @@ class _SearchPageState extends State<SearchPage> {
   List<MockProduct> _allProducts = [];
   bool _loading = false;
   String? _error;
+  List<String> _recentSearches = [];
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onQueryChanged);
+    _loadRecentSearches();
+  }
+
+  Future<void> _loadRecentSearches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_recentSearchesKey);
+    if (raw == null || !mounted) return;
+    try {
+      final list = (jsonDecode(raw) as List).cast<String>();
+      setState(() => _recentSearches = list);
+    } catch (_) {
+      // Corrupt/legacy value — ignore.
+    }
+  }
+
+  Future<void> _saveRecentSearches() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_recentSearchesKey, jsonEncode(_recentSearches));
+  }
+
+  void _commitRecentSearch(String term) {
+    final trimmed = term.trim();
+    if (trimmed.length < 2) return;
+    setState(() {
+      _recentSearches.removeWhere((t) => t.toLowerCase() == trimmed.toLowerCase());
+      _recentSearches.insert(0, trimmed);
+      if (_recentSearches.length > _recentSearchesMax) {
+        _recentSearches = _recentSearches.sublist(0, _recentSearchesMax);
+      }
+    });
+    _saveRecentSearches();
+  }
+
+  void _removeRecentSearch(String term) {
+    setState(() => _recentSearches.remove(term));
+    _saveRecentSearches();
+  }
+
+  void _applyRecentSearch(String term) {
+    _controller.text = term;
+    _controller.selection = TextSelection.collapsed(offset: term.length);
   }
 
   @override
@@ -138,6 +186,7 @@ class _SearchPageState extends State<SearchPage> {
                 focusNode: _focusNode,
                 autofocus: true,
                 textInputAction: TextInputAction.search,
+                onSubmitted: _commitRecentSearch,
                 style: const TextStyle(
                   color: Color(0xFF1E1E1E),
                   fontSize: 14,
@@ -207,6 +256,10 @@ class _SearchPageState extends State<SearchPage> {
       );
     }
 
+    if (!hasQuery && _recentSearches.isNotEmpty) {
+      return _buildRecentSearches();
+    }
+
     if (products.isEmpty) {
       return Center(
         child: Text(
@@ -228,6 +281,59 @@ class _SearchPageState extends State<SearchPage> {
       padding: const EdgeInsets.only(bottom: 24),
       children: [
         CategoryProductsGrid(products: products),
+      ],
+    );
+  }
+
+  Widget _buildRecentSearches() {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            context.s.get('search_recent'),
+            style: const TextStyle(
+              color: Color(0xFF1E1E1E),
+              fontSize: 14,
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        for (final term in _recentSearches)
+          InkWell(
+            onTap: () => _applyRecentSearch(term),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.history, size: 18, color: Color(0xFFADBCC3)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      term,
+                      style: const TextStyle(
+                        color: Color(0xFF1E1E1E),
+                        fontSize: 14,
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => _removeRecentSearch(term),
+                    borderRadius: BorderRadius.circular(16),
+                    child: const Padding(
+                      padding: EdgeInsets.all(4),
+                      child: Icon(Icons.close, size: 16, color: Color(0xFFADBCC3)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -171,20 +171,20 @@ class _LiquidationsPageState extends State<LiquidationsPage> {
                                 Container(
                                   width: 60,
                                   height: 60,
-                                  padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? const Color(0x5100578F)
                                         : colors.surface,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
+                                  clipBehavior: Clip.antiAlias,
                                   child: CategoryGridImage.build(
                                     image: cat.image.isNotEmpty
                                         ? cat.image
                                         : null,
-                                    fit: BoxFit.contain,
-                                    width: 48,
-                                    height: 48,
+                                    fit: BoxFit.cover,
+                                    width: 60,
+                                    height: 60,
                                   ),
                                 ),
                                 const SizedBox(height: 10),

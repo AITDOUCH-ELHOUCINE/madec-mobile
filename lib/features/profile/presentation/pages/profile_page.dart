@@ -7,7 +7,6 @@ import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/l10n/locale_cubit.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/theme/app_theme_extension.dart';
-import 'package:my_madec/core/theme/theme_cubit.dart';
 import 'package:my_madec/core/l10n/price_format.dart';
 import 'package:my_madec/core/services/cart_service.dart';
 import 'package:my_madec/core/utils/bloc_refresh.dart';
@@ -117,31 +116,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             title: s.get('profile_payment_methods'),
                             iconAsset: 'assets/icons/navigation-bar/credit-card-pos.svg',
                             onTap: () => context.push('/profile/cards'),
-                          ),
-                          BlocBuilder<ThemeCubit, ThemeMode>(
-                            builder: (context, themeMode) {
-                              final isDark = themeMode == ThemeMode.dark;
-                              return _ProfileMenuItem(
-                                title: s.get('profile_dark_mode'),
-                                icon: isDark ? Icons.dark_mode : Icons.dark_mode_outlined,
-                                trailing: _ProfileToggle(
-                                  value: isDark,
-                                  onChanged: (value) =>
-                                      context.read<ThemeCubit>().setDarkMode(value),
-                                ),
-                                onTap: () => context.read<ThemeCubit>().toggle(),
-                              );
-                            },
-                          ),
-                          BlocBuilder<LocaleCubit, AppLocaleState>(
-                            builder: (context, localeState) {
-                              return _ProfileMenuItem(
-                                title: s.get('profile_language'),
-                                icon: Icons.language_outlined,
-                                subtitle: AppLocale.label(localeState.locale),
-                                onTap: () => _showLanguagePicker(context),
-                              );
-                            },
                           ),
                           _ProfileMenuItem(
                             title: s.get('profile_logout'),

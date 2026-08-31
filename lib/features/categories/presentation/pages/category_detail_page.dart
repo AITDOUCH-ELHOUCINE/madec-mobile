@@ -317,6 +317,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
       backgroundColor: const Color(0xFFF8F8F8),
       appBar: AppHeader(
         showBackArrow: true,
+        showNotifications: false,
         onBackPressed: context.canPop() ? () => context.pop() : () => context.go('/catalogue'),
         onSearchPressed: () => context.push('/search'),
       ),

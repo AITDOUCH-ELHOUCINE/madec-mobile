@@ -19,7 +19,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onSearchPressed,
     this.onNotificationsPressed,
     this.showBackArrow = true,
-    this.showNotifications = true,
+    this.showNotifications = false,
   });
 
   final VoidCallback? onMenuPressed;

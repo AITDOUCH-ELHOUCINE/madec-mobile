@@ -51,18 +51,22 @@ class CategoryFilterSlider extends StatelessWidget {
                     Container(
                       width: 60,
                       height: 60,
-                      padding: const EdgeInsets.all(6),
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? const Color(0x5100578F)
-                            : Colors.white,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: CategoryGridImage.build(
-                        image: cat.image.isNotEmpty ? cat.image : null,
-                        fit: BoxFit.contain,
-                        width: 48,
-                        height: 48,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CategoryGridImage.build(
+                            image: cat.image.isNotEmpty ? cat.image : null,
+                            fit: BoxFit.cover,
+                            width: 60,
+                            height: 60,
+                          ),
+                          if (isSelected)
+                            const ColoredBox(color: Color(0x5100578F)),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 10),

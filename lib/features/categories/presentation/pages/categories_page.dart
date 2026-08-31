@@ -73,6 +73,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     return Scaffold(
       appBar: AppHeader(
         showBackArrow: false,
+        showNotifications: false,
         onSearchPressed: () => context.push('/search'),
       ),
       body: BlocBuilder<CategoriesBloc, CategoriesState>(
@@ -102,7 +103,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         crossAxisCount: 3,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 20,
-                        childAspectRatio: 0.75,
+                        childAspectRatio: 0.70,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {

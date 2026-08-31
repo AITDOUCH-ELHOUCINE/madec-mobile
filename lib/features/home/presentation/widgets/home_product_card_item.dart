@@ -23,8 +23,19 @@ class HomeProductCardItem extends StatelessWidget {
   final bool showNewBadge;
   final bool showDiscountBadge;
 
-  static const cardWidth = 183.0;
   static const cardHeight = 321.0;
+  static const _horizontalPadding = 16.0;
+  static const _cardGap = 16.0;
+  static const _visibleCards = 2;
+
+  /// Two full cards per row on the home carousel.
+  static double cardWidthOf(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    return (screenWidth -
+            _horizontalPadding * 2 -
+            _cardGap * (_visibleCards - 1)) /
+        _visibleCards;
+  }
 
   double? _discountAmountDh() {
     final base = product.basePrice;
@@ -50,6 +61,7 @@ class HomeProductCardItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final discountLabel = showDiscountBadge ? _discountLabel() : '';
+    final cardWidth = cardWidthOf(context);
     return SizedBox(
       width: cardWidth,
       height: cardHeight,
