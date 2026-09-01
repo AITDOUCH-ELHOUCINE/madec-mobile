@@ -30,10 +30,22 @@ class ProductDetailContent extends StatefulWidget {
 class _ProductDetailContentState extends State<ProductDetailContent> {
   int _quantity = 1;
 
+  double? _discountAmountDh() {
+    final base = widget.product.basePrice;
+    final price = widget.product.price;
+    if (base != null && base > price) return base - price;
+    if (base != null && widget.product.discountRate > 0) {
+      return base * widget.product.discountRate / 100;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final totalPrice = widget.product.price * _quantity;
+    final discount = _discountAmountDh();
+    final basePrice = widget.product.basePrice;
 
     return ListenableBuilder(
       listenable: CartService.instance.plafondRemainingNotifier,
@@ -93,15 +105,34 @@ class _ProductDetailContentState extends State<ProductDetailContent> {
               ),
             ),
             const SizedBox(height: 8),
-            PriceFormat.dhText(
-              widget.product.price,
-              style: const TextStyle(
-                color: Color(0xFF00578F),
-                fontSize: 20,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.10,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                PriceFormat.dhText(
+                  widget.product.price,
+                  style: const TextStyle(
+                    color: Color(0xFF00578F),
+                    fontSize: 20,
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.10,
+                  ),
+                ),
+                if (discount != null && discount > 0 && basePrice != null) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    '${PriceFormat.dh(basePrice)} (-${PriceFormat.amount(discount)} DH)',
+                    style: TextStyle(
+                      color: colors.textMuted,
+                      fontSize: 14,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w500,
+                      decoration: TextDecoration.lineThrough,
+                      letterSpacing: 0.07,
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 32),
             Text(

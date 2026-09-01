@@ -12,6 +12,7 @@ class ProductEntity {
     this.sousFamille,
     this.categorie,
     this.sousCategorie,
+    this.typeProduit,
     this.societyCode,
     this.basePrice,
     this.discountRate = 0,
@@ -31,6 +32,10 @@ class ProductEntity {
   final String? sousFamille;
   final String? categorie;
   final String? sousCategorie;
+  /// Client-facing product type (e.g. "Flan", "Mayonnaise") — distinct from
+  /// the ERP gamme/famille/sous-famille hierarchy, which is back-office only
+  /// and must never be read on mobile for display or filtering.
+  final String? typeProduit;
   final String? societyCode;
   final double? basePrice;
   final double discountRate;

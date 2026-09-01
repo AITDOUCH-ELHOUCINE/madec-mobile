@@ -97,8 +97,8 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 8),
                           HomeSlider(banners: data.banners),
                           RecentOrdersSection(orders: data.recentOrders),
-                          HomePromotionsSection(products: data.promotions),
-                          NouveautesSection(products: data.newArrivals),
+                          const HomePromotionsSection(),
+                          const NouveautesSection(),
                           const AchatsFrequentsSection(),
                           CategoriesSection(
                             categories: data.categories

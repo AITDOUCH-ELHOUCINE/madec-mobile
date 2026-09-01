@@ -15,6 +15,7 @@ class ProductMapper {
       sousFamille: json['sous_famille'] as String?,
       categorie: json['categorie'] as String?,
       sousCategorie: json['sous_categorie'] as String?,
+      typeProduit: json['type_produit'] as String?,
       societyCode: json['society_code'] as String?,
       basePrice: (json['base_price'] as num?)?.toDouble(),
       discountRate: (json['discount_rate'] as num?)?.toDouble() ?? 0,

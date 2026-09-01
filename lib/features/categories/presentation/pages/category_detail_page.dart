@@ -104,25 +104,17 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     return all.skip(start).take(chunk).toList();
   }
 
+  // Type = product.typeProduit only (client-facing classification, e.g.
+  // "Flan", "Mayonnaise"). gamme/famille/sousFamille are ERP/sync fields —
+  // back-office only, never read here for display or filtering.
   String? _productTypeLabel(ProductEntity product) {
-    final candidates = [product.sousFamille, product.famille, product.sousCategorie];
-    for (final value in candidates) {
-      if (value != null && value.trim().isNotEmpty) return value.trim();
-    }
-    return null;
+    final type = product.typeProduit?.trim();
+    return (type != null && type.isNotEmpty) ? type : null;
   }
 
   bool _productMatchesType(ProductEntity product, String type) {
-    final normalized = type.trim().toLowerCase();
-    final candidates = [
-      product.sousFamille,
-      product.famille,
-      product.sousCategorie,
-      product.categorie,
-    ];
-    return candidates.any(
-      (value) => value != null && value.trim().toLowerCase() == normalized,
-    );
+    final value = product.typeProduit?.trim().toLowerCase();
+    return value != null && value == type.trim().toLowerCase();
   }
 
   String? _matchingType(ProductEntity product, List<String> types) {
@@ -281,20 +273,13 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     return _groupBySubcategories(state, filteredProducts);
   }
 
+  // Type filter options = distinct product.typeProduit values for whatever
+  // products are currently in scope (selected subcategory, or the whole
+  // category otherwise). Never derived from subcategory/category names —
+  // that was the old sousFamille-era workaround and confused Type with
+  // Sous-catégorie.
   List<String> _typesForCategory(CategoryEntity category, CategoriesState state) {
-    if (_selectedSubcategoryTabId != null) {
-      final products = _productsForSubcategoryEntity(state, _selectedSubcategoryTabId!);
-      final derived = _deriveTypesFromProducts(products);
-      if (derived.isNotEmpty) return derived;
-
-      final sub = state.subcategories
-          .where((s) => s.id == _selectedSubcategoryTabId)
-          .firstOrNull;
-      if (sub != null && sub.types.isNotEmpty) return sub.types;
-    }
-
-    if (category.types.isNotEmpty) return category.types;
-    return state.subcategories.map((s) => s.name).where((n) => n.isNotEmpty).toList();
+    return _deriveTypesFromProducts(_baseProducts(state, category));
   }
 
   String? _selectedSubcategoryName(CategoriesState state) {

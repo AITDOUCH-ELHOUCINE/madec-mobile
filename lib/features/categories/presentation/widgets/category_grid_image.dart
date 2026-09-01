@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:my_madec/core/config/app_config.dart';
 import 'package:my_madec/features/categories/data/mappers/category_mapper.dart';
@@ -15,13 +16,47 @@ class CategoryGridImage {
     return const AssetImage(CategoryMapper.defaultImageAsset);
   }
 
+  static String? _networkUrl(String? image) {
+    if (image == null || image.isEmpty) return null;
+    if (image.startsWith('http')) return image;
+    if (image.startsWith('/')) return AppConfig.resolveMediaUrl(image);
+    return null;
+  }
+
   /// Image with automatic fallback to [CategoryMapper.defaultImageAsset].
+  ///
+  /// Network images go through [CachedNetworkImage] (disk + memory cache) so
+  /// they don't re-fetch and flicker every time the surrounding widget
+  /// rebuilds — e.g. navigating away from and back to the categories tab.
   static Widget build({
     required String? image,
     BoxFit fit = BoxFit.contain,
     double? width,
     double? height,
   }) {
+    final url = _networkUrl(image);
+    if (url != null) {
+      return CachedNetworkImage(
+        imageUrl: url,
+        fit: fit,
+        width: width,
+        height: height,
+        fadeInDuration: const Duration(milliseconds: 150),
+        placeholder: (_, __) => Image.asset(
+          CategoryMapper.defaultImageAsset,
+          fit: fit,
+          width: width,
+          height: height,
+        ),
+        errorWidget: (_, __, ___) => Image.asset(
+          CategoryMapper.defaultImageAsset,
+          fit: fit,
+          width: width,
+          height: height,
+        ),
+      );
+    }
+
     return Image(
       image: resolve(image),
       fit: fit,

@@ -20,7 +20,7 @@ class AchatsFrequentsSection extends StatelessWidget {
       price: 50.65,
       contenance: '30 g',
       subcategoryId: 0,
-      image: '',
+      image: 'assets/images/greta_olive_oregano.png',
     ),
     MockProduct(
       id: 9002,
@@ -30,7 +30,7 @@ class AchatsFrequentsSection extends StatelessWidget {
       price: 50.65,
       contenance: '95 g',
       subcategoryId: 0,
-      image: '',
+      image: 'assets/images/nooco_choco_lait_10u.png',
     ),
   ];
 
