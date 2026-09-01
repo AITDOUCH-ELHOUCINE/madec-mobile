@@ -27,14 +27,17 @@ class ProductEntity {
   final String name;
   final String? description;
   final String? unit;
+  /// Doubles as the brand ("IDEAL", "STAR") for Figma-imported products —
+  /// read on mobile via [brand] below — while still carrying the ERP
+  /// "Alimentaire" / "Non alimentaire" meaning for ERP-synced products.
   final String? gamme;
+  /// `famille` / `sousFamille` are ERP-only and must never be read on mobile
+  /// for display or filtering.
   final String? famille;
   final String? sousFamille;
   final String? categorie;
   final String? sousCategorie;
-  /// Client-facing product type (e.g. "Flan", "Mayonnaise") — distinct from
-  /// the ERP gamme/famille/sous-famille hierarchy, which is back-office only
-  /// and must never be read on mobile for display or filtering.
+  /// Client-facing product type (e.g. "Flan", "Mayonnaise").
   final String? typeProduit;
   final String? societyCode;
   final double? basePrice;
@@ -46,7 +49,7 @@ class ProductEntity {
 
   // UI compatibility getters
   String get title => name;
-  String get brand => societyCode ?? gamme ?? sousFamille ?? '';
+  String get brand => gamme ?? societyCode ?? '';
   double get price => finalPrice ?? basePrice ?? 0;
   double? get promoPrice => discountRate > 0 ? price : null;
   String get contenance => unit ?? '';

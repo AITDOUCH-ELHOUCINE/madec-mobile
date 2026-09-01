@@ -86,8 +86,8 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     );
 
     for (final product in products) {
-      if (product.societyCode != null && product.societyCode!.isNotEmpty) {
-        brands.add(product.societyCode!);
+      if (product.brand.isNotEmpty) {
+        brands.add(product.brand);
       }
     }
 
@@ -164,6 +164,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
           sousFamille: product.sousFamille,
           categorie: product.categorie,
           sousCategorie: product.sousCategorie,
+          typeProduit: product.typeProduit,
           societyCode: product.societyCode,
           basePrice: product.basePrice,
           discountRate: product.discountRate,

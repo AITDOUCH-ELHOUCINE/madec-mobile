@@ -139,11 +139,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
 
     if (_selectedBrandFilter != null) {
       final brand = _selectedBrandFilter!.trim().toLowerCase();
-      result = result
-          .where(
-            (p) => (p.societyCode ?? p.gamme ?? '').trim().toLowerCase() == brand,
-          )
-          .toList();
+      result = result.where((p) => p.brand.trim().toLowerCase() == brand).toList();
     }
 
     if (_selectedTypeFilter != null) {
