@@ -125,13 +125,52 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
   }
 
   List<String> _deriveTypesFromProducts(List<ProductEntity> products) {
-    final types = <String>{};
+    final firstOrder = <String, int>{};
     for (final product in products) {
       final label = _productTypeLabel(product);
-      if (label != null) types.add(label);
+      if (label == null) continue;
+      final current = firstOrder[label];
+      if (current == null || product.sortOrder < current) {
+        firstOrder[label] = product.sortOrder;
+      }
     }
-    final sorted = types.toList()..sort();
+    final sorted = firstOrder.keys.toList()
+      ..sort((a, b) {
+        final byOrder = firstOrder[a]!.compareTo(firstOrder[b]!);
+        if (byOrder != 0) return byOrder;
+        return a.compareTo(b);
+      });
     return sorted;
+  }
+
+  /// Keep catalog-tree type order; append any product-only types by sort_order.
+  List<String> _mergeTypesPreservingOrder(
+    List<String> treeTypes,
+    List<ProductEntity> products,
+  ) {
+    final present = <String>{};
+    for (final product in products) {
+      final label = _productTypeLabel(product);
+      if (label != null) present.add(label.toLowerCase());
+    }
+    if (present.isEmpty) return const [];
+
+    final ordered = <String>[];
+    final used = <String>{};
+    for (final type in treeTypes) {
+      final key = type.trim().toLowerCase();
+      if (key.isEmpty || !present.contains(key) || used.contains(key)) continue;
+      ordered.add(type);
+      used.add(key);
+    }
+
+    for (final type in _deriveTypesFromProducts(products)) {
+      final key = type.trim().toLowerCase();
+      if (used.contains(key)) continue;
+      ordered.add(type);
+      used.add(key);
+    }
+    return ordered;
   }
 
   List<ProductEntity> _applyQuickFilters(List<ProductEntity> products) {
@@ -269,13 +308,25 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     return _groupBySubcategories(state, filteredProducts);
   }
 
-  // Type filter options = distinct product.typeProduit values for whatever
-  // products are currently in scope (selected subcategory, or the whole
-  // category otherwise). Never derived from subcategory/category names —
-  // that was the old sousFamille-era workaround and confused Type with
-  // Sous-catégorie.
+  // Type filter options follow admin sort_order from the catalog tree when
+  // available; otherwise fall back to product sort_order (not A–Z).
   List<String> _typesForCategory(CategoryEntity category, CategoriesState state) {
-    return _deriveTypesFromProducts(_baseProducts(state, category));
+    final products = _baseProducts(state, category);
+
+    if (_selectedSubcategoryTabId != null) {
+      final sub = state.subcategories
+          .where((s) => s.id == _selectedSubcategoryTabId)
+          .firstOrNull;
+      if (sub != null && sub.types.isNotEmpty) {
+        return _mergeTypesPreservingOrder(sub.types, products);
+      }
+    }
+
+    if (category.parentId != null && category.types.isNotEmpty) {
+      return _mergeTypesPreservingOrder(category.types, products);
+    }
+
+    return _deriveTypesFromProducts(products);
   }
 
   String? _selectedSubcategoryName(CategoriesState state) {

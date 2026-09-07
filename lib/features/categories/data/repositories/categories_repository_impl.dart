@@ -101,6 +101,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
       types: category.types.isNotEmpty
           ? category.types
           : subcategories.map((s) => s.name).toList(),
+      sortOrder: category.sortOrder,
     );
 
     return (
@@ -131,10 +132,16 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
 
   List<CategoryEntity> _parseSubcategories(Map<String, dynamic> rootNode) {
     final parentId = _nodeId(rootNode);
-    return (rootNode['sous_categories'] as List? ?? [])
+    final subs = (rootNode['sous_categories'] as List? ?? [])
         .whereType<Map<String, dynamic>>()
         .map((raw) => CategoryMapper.fromSousCategorie(raw, parentId))
-        .toList();
+        .toList()
+      ..sort((a, b) {
+        final byOrder = a.sortOrder.compareTo(b.sortOrder);
+        if (byOrder != 0) return byOrder;
+        return a.name.compareTo(b.name);
+      });
+    return subs;
   }
 
   Future<List<ProductEntity>> _loadProducts({
@@ -146,10 +153,10 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
       final page = await _products.getMobileProducts(
         categorie: categorie,
         sousCategorie: sousCategorie,
-        pageSize: 100,
+        pageSize: 500,
       );
 
-      return page.items.map((product) {
+      final items = page.items.map((product) {
         final subId = product.sousCategorie != null
             ? subNameToId[product.sousCategorie]
             : null;
@@ -172,8 +179,15 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
           imagePath: product.imagePath,
           isActive: product.isActive,
           subcategoryId: subId,
+          sortOrder: product.sortOrder,
         );
-      }).toList();
+      }).toList()
+        ..sort((a, b) {
+          final byOrder = a.sortOrder.compareTo(b.sortOrder);
+          if (byOrder != 0) return byOrder;
+          return a.name.compareTo(b.name);
+        });
+      return items;
     } catch (_) {
       return const [];
     }
@@ -190,6 +204,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
       gamme: category.gamme,
       brands: category.brands,
       types: category.types,
+      sortOrder: category.sortOrder,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:my_madec/features/categories/domain/category_display_order.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
 import 'package:my_madec/features/categories/domain/repositories/categories_repository.dart';
 import 'package:my_madec/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -57,7 +58,7 @@ class HomeRepositoryImpl implements HomeRepository {
       liquidations: liquidationItems,
       newArrivals: newArrivals,
       frequentPurchases: frequentPurchases,
-      categories: categories.where((c) => c.isRoot).toList(),
+      categories: CategoryDisplayOrder.sortRoots(categories),
       recentOrders: recentOrders,
       banners: dashboard.banners,
       plafondRemaining: dashboard.plafond.remaining,

@@ -6,6 +6,7 @@ import 'package:my_madec/core/network/api_error_mapper.dart';
 import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/core/widgets/app_header.dart';
 import 'package:my_madec/core/widgets/friendly_error_view.dart';
+import 'package:my_madec/features/categories/domain/category_display_order.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
 import 'package:my_madec/features/categories/presentation/widgets/category_grid_image.dart';
 import 'package:my_madec/shared/adapters/category_ui_adapter.dart';
@@ -50,7 +51,8 @@ class _PromotionsPageState extends State<PromotionsPage> {
       if (!mounted) return;
       setState(() {
         _allCategories = cats;
-        final topLevel = cats.where((c) => c.isRoot).map(toMockCategory).toList();
+        final topLevel =
+            CategoryDisplayOrder.sortRoots(cats).map(toMockCategory).toList();
         categories = [toutCategory, ...topLevel];
         allProducts = prods.items.map(toMockProduct).toList();
         _loading = false;

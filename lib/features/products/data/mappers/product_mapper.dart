@@ -22,6 +22,7 @@ class ProductMapper {
       finalPrice: (json['final_price'] as num?)?.toDouble(),
       imagePath: json['image_path'] as String?,
       isActive: json['is_active'] as bool? ?? true,
+      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
     );
   }
 

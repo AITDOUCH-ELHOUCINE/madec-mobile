@@ -20,6 +20,7 @@ class ProductEntity {
     this.imagePath,
     this.isActive = true,
     this.subcategoryId,
+    this.sortOrder = 0,
   });
 
   final int id;
@@ -46,6 +47,7 @@ class ProductEntity {
   final String? imagePath;
   final bool isActive;
   final int? subcategoryId;
+  final int sortOrder;
 
   // UI compatibility getters
   String get title => name;

@@ -7,6 +7,7 @@ class CategoryEntity {
     this.gamme,
     this.brands = const [],
     this.types = const [],
+    this.sortOrder = 0,
   });
 
   final int id;
@@ -16,7 +17,9 @@ class CategoryEntity {
   /// API gamme key when the category comes from the backend.
   final String? gamme;
   final List<String> brands;
+  /// Nested type names already ordered by backend [sort_order].
   final List<String> types;
+  final int sortOrder;
 
   bool get isRoot => parentId == null;
 }
