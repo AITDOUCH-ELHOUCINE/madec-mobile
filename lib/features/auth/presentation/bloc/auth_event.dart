@@ -25,6 +25,24 @@ class AuthForgotPasswordRequested extends AuthEvent {
   List<Object?> get props => [email];
 }
 
+/// Clears snackbar/inline feedback so it does not leak to the next screen.
+class AuthFeedbackCleared extends AuthEvent {
+  const AuthFeedbackCleared();
+}
+
+class AuthConfirmResetPasswordRequested extends AuthEvent {
+  const AuthConfirmResetPasswordRequested({
+    required this.token,
+    required this.newPassword,
+  });
+
+  final String token;
+  final String newPassword;
+
+  @override
+  List<Object?> get props => [token, newPassword];
+}
+
 class AuthUserRefreshRequested extends AuthEvent {}
 
 class AuthChangePasswordRequested extends AuthEvent {

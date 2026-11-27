@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/theme/app_spacing.dart';
@@ -68,9 +69,12 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                     if (showBackArrow) ...[
                       const SizedBox(width: AppSpacing.sm),
                       _CircleIconButton(
-                        icon: Icons.chevron_left,
+                        svgAsset:
+                            'assets/icons/navigation-bar/Group 427319032.svg',
                         onPressed: onBackPressed,
                         backgroundColor: iconBg,
+                        iconSize: 10,
+                        svgHeight: 16,
                       ),
                     ],
                   ],
@@ -115,16 +119,20 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
 class _CircleIconButton extends StatelessWidget {
   const _CircleIconButton({
-    required this.icon,
+    this.icon,
+    this.svgAsset,
     required this.onPressed,
     this.backgroundColor = AppColors.background,
     this.iconSize = 20,
-  });
+    this.svgHeight,
+  }) : assert(icon != null || svgAsset != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final String? svgAsset;
   final VoidCallback? onPressed;
   final Color backgroundColor;
   final double iconSize;
+  final double? svgHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +149,13 @@ class _CircleIconButton extends StatelessWidget {
           onTap: onPressed,
           customBorder: const StadiumBorder(),
           child: Center(
-            child: Icon(icon, size: iconSize, color: AppColors.primary),
+            child: svgAsset != null
+                ? SvgPicture.asset(
+                    svgAsset!,
+                    width: iconSize,
+                    height: svgHeight,
+                  )
+                : Icon(icon, size: iconSize, color: AppColors.primary),
           ),
         ),
       ),
@@ -223,18 +237,21 @@ class _CartPill extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([
         CartService.instance.totalNotifier,
+        CartService.instance.plafondSpentNotifier,
         CartService.instance.plafondRemainingNotifier,
         CartService.instance.plafondMensuelNotifier,
       ]),
       builder: (context, _) {
-        final total = CartService.instance.totalNotifier.value;
+        final cartTotal = CartService.instance.totalNotifier.value;
+        final spent = CartService.instance.plafondSpentNotifier.value;
         final remaining =
             CartService.instance.plafondRemainingNotifier.value;
         final mensuel = CartService.instance.plafondMensuelNotifier.value;
-        // Solde = remaining; fall back to mensuel only before first spent calc.
+        // Solde = remaining; fall back to mensuel only before first sync.
         final solde = remaining ?? mensuel;
         final blocked = remaining != null && remaining <= 0;
-        final exceeded = !blocked && solde != null && total > solde;
+        // Red warning if current cart would exceed remaining solde.
+        final exceeded = !blocked && solde != null && cartTotal > solde;
 
         if (blocked) {
           return Align(
@@ -254,8 +271,8 @@ class _CartPill extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: CartLimitPill(
-              total: total,
-              solde: solde,
+              spent: spent,
+              remaining: solde,
               exceeded: exceeded,
               onTap: () => context.push('/cart'),
             ),

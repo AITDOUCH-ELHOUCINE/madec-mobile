@@ -16,6 +16,10 @@ class CartService {
   final ValueNotifier<double?> plafondMensuelNotifier =
       ValueNotifier<double?>(null);
 
+  /// Dépensé ce mois = `spent_this_month` from GET /users/me/plafond.
+  final ValueNotifier<double> plafondSpentNotifier =
+      ValueNotifier<double>(0);
+
   static void bind(CartRepository repository) {
     instance._repository = repository;
     repository.addListener(instance._syncTotal);
@@ -24,23 +28,28 @@ class CartService {
 
   /// Updates plafond state.
   ///
-  /// - [overwrite] true: replace both values (use after GET /users/me/plafond).
+  /// - [overwrite] true: replace values (use after GET /users/me/plafond).
   /// - [overwrite] false: only set non-null fields (merge; use for dashboard).
-  /// - [clear] true: reset both to null (logout / unlimited).
+  /// - [clear] true: reset to null / 0 (logout / unlimited).
   void setPlafond({
     double? remaining,
     double? mensuel,
+    double? spent,
     bool clear = false,
     bool overwrite = false,
   }) {
     if (clear) {
       plafondRemainingNotifier.value = null;
       plafondMensuelNotifier.value = null;
+      plafondSpentNotifier.value = 0;
       return;
     }
     if (overwrite) {
       plafondRemainingNotifier.value = remaining;
       plafondMensuelNotifier.value = mensuel;
+      if (spent != null) {
+        plafondSpentNotifier.value = spent;
+      }
       return;
     }
     if (remaining != null) {
@@ -48,6 +57,9 @@ class CartService {
     }
     if (mensuel != null) {
       plafondMensuelNotifier.value = mensuel;
+    }
+    if (spent != null) {
+      plafondSpentNotifier.value = spent;
     }
   }
 

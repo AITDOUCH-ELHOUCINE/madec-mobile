@@ -3,21 +3,22 @@ import 'package:my_madec/core/l10n/price_format.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/theme/app_radius.dart';
 
-/// Header / cart pill: `panier / solde` (solde = API `remaining`).
+/// Header pill: `dépensé / restant` (same as FE plafond).
 class CartLimitPill extends StatelessWidget {
   const CartLimitPill({
-    required this.total,
-    required this.solde,
+    required this.spent,
+    required this.remaining,
     required this.exceeded,
     this.icon = Icons.shopping_cart_outlined,
     this.onTap,
     super.key,
   });
 
-  final double total;
+  /// Dépensé ce mois (`spent_this_month`).
+  final double spent;
 
-  /// Solde restant (`remaining` from GET /users/me/plafond). Null = unlimited.
-  final double? solde;
+  /// Solde restant (`remaining`). Null = unlimited.
+  final double? remaining;
   final bool exceeded;
   final IconData icon;
   final VoidCallback? onTap;
@@ -28,8 +29,10 @@ class CartLimitPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showSolde = solde != null && solde! > 0;
-    final label = showSolde ? '${_dh(total)} / ${_dh(solde!)}' : _dh(total);
+    final showRemaining = remaining != null;
+    final label = showRemaining
+        ? '${_dh(spent)} / ${_dh(remaining!)}'
+        : _dh(spent);
 
     final child = Container(
       height: 36,

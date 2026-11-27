@@ -17,6 +17,9 @@ class PersonalInfoPage extends StatefulWidget {
 }
 
 class _PersonalInfoPageState extends State<PersonalInfoPage> {
+  /// Hidden for now — fields stay in code for a future release.
+  static const _showExtendedProfileFields = false;
+
   @override
   void initState() {
     super.initState();
@@ -73,21 +76,23 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                   svgPath: 'assets/icons/navigation-bar/user-circle-02.svg',
                   title: user?.fullName ?? 'Utilisateur',
                 ),
-                if (user?.matricule != null && user!.matricule!.isNotEmpty)
-                  _buildInfoItem(
-                    svgPath: 'assets/icons/navigation-bar/identity-card.svg',
-                    title: user.matricule!,
-                  ),
-                if (user?.email != null && user!.email!.isNotEmpty)
-                  _buildInfoItem(
-                    icon: Icons.email_outlined,
-                    title: user.email!,
-                  ),
+                if (_showExtendedProfileFields) ...[
+                  if (user?.matricule != null && user!.matricule!.isNotEmpty)
+                    _buildInfoItem(
+                      svgPath: 'assets/icons/navigation-bar/identity-card.svg',
+                      title: user.matricule!,
+                    ),
+                  if (user?.email != null && user!.email!.isNotEmpty)
+                    _buildInfoItem(
+                      icon: Icons.email_outlined,
+                      title: user.email!,
+                    ),
+                ],
                 _buildInfoItem(
                   svgPath: 'assets/icons/navigation-bar/phone-check.svg',
                   title: _valueOrPlaceholder(user?.phone),
                 ),
-                ..._optionalInfoItems(user),
+                if (_showExtendedProfileFields) ..._optionalInfoItems(user),
                 _buildActionItem(
                   svgPath: 'assets/icons/navigation-bar/phone-check.svg',
                   title: context.s.get('profile_edit_phone'),

@@ -18,6 +18,7 @@ import 'package:my_madec/features/notifications/presentation/bloc/notifications_
 import 'package:my_madec/features/notifications/presentation/bloc/notifications_event.dart';
 import 'package:my_madec/features/home/presentation/widgets/recent_orders_section.dart';
 import 'package:my_madec/features/home/presentation/widgets/home_promotions_section.dart';
+import 'package:my_madec/features/home/presentation/widgets/home_liquidations_section.dart';
 import 'package:my_madec/features/home/presentation/widgets/nouveautes_section.dart';
 import 'package:my_madec/features/home/presentation/widgets/achats_frequents_section.dart';
 import 'package:my_madec/features/home/presentation/widgets/categories_section.dart';
@@ -97,9 +98,22 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 8),
                           HomeSlider(banners: data.banners),
                           RecentOrdersSection(orders: data.recentOrders),
-                          const HomePromotionsSection(),
-                          const NouveautesSection(),
-                          const AchatsFrequentsSection(),
+                          HomePromotionsSection(
+                            products: data.promotions.map(toMockProduct).toList(),
+                          ),
+                          HomeLiquidationsSection(
+                            products:
+                                data.liquidations.map(toMockProduct).toList(),
+                          ),
+                          NouveautesSection(
+                            products:
+                                data.newArrivals.map(toMockProduct).toList(),
+                          ),
+                          AchatsFrequentsSection(
+                            products: data.frequentPurchases
+                                .map(toMockProduct)
+                                .toList(),
+                          ),
                           CategoriesSection(
                             categories: data.categories
                                 .where((c) => c.isRoot)

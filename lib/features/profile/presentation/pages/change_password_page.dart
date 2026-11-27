@@ -98,16 +98,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
-          if (state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
-          }
-          if (state.infoMessage != null &&
-              state.infoMessage!.contains('Mot de passe modifie')) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.infoMessage!)),
-            );
+          if (state.infoMessage ==
+              context.s.get('auth_password_changed')) {
+            ScaffoldMessenger.of(context).clearSnackBars();
+            context.read<AuthBloc>().add(const AuthFeedbackCleared());
             context.pop();
           }
         },
@@ -152,10 +146,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   controller: _confirmCtrl,
                   hint: 'Confirmer le mot de passe',
                 ),
-                if (_localError != null) ...[
+                if (_localError != null || state.errorMessage != null) ...[
                   const SizedBox(height: 12),
                   Text(
-                    _localError!,
+                    _localError ?? state.errorMessage!,
                     style: const TextStyle(
                       color: AppColors.error,
                       fontSize: 14,

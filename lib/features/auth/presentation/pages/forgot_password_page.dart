@@ -80,27 +80,26 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   ),
                 ),
                 child: BlocConsumer<AuthBloc, AuthState>(
+                  listenWhen: (prev, next) =>
+                      prev.infoMessage != next.infoMessage ||
+                      prev.errorMessage != next.errorMessage,
                   listener: (context, state) {
-                    if (state.errorMessage != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(state.errorMessage!)),
-                      );
-                    }
-                    if (state.infoMessage != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(state.infoMessage!)),
-                      );
+                    if (state.infoMessage ==
+                        context.s.get('auth_reset_email_sent')) {
+                      ScaffoldMessenger.of(context).clearSnackBars();
+                      context.read<AuthBloc>().add(const AuthFeedbackCleared());
+                      context.push('/reset-password');
                     }
                   },
                   builder: (context, state) {
-                          final s = context.s;
+                    final s = context.s;
                     return SingleChildScrollView(
                       child: Column(
                         children: [
                           Text(
                             s.get('auth_forgot_title'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Color(0xFF252525),
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
@@ -111,12 +110,19 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                           Text(
                             s.get('auth_forgot_subtitle'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Color(0xFF64748B),
                               fontSize: 14,
                               fontFamily: 'Inter',
                             ),
                           ),
+                          if (state.errorMessage != null) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            _InlineMessage(
+                              message: state.errorMessage!,
+                              isError: true,
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.xl),
                           _EmailField(controller: _emailCtrl),
                           const SizedBox(height: AppSpacing.md),
@@ -183,6 +189,36 @@ class _EmailField extends StatelessWidget {
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: context.s.get('auth_email_placeholder'),
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineMessage extends StatelessWidget {
+  const _InlineMessage({required this.message, required this.isError});
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isError ? AppColors.error : AppColors.primary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Text(
+        message,
+        style: TextStyle(
+          color: color,
+          fontSize: 14,
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

@@ -9,7 +9,7 @@ class OrdersRemoteDataSource {
 
   Future<PaginatedResponse<OrderEntity>> getMyOrders({
     int page = 1,
-    int pageSize = 20,
+    int pageSize = 50,
     String? status,
   }) async {
     final response = await _dio.get(
@@ -74,9 +74,10 @@ class OrdersRemoteDataSource {
     return OrderEntity(
       id: (json['id'] as num).toInt(),
       sorderCode: json['sorder_code'] as String? ?? '#${json['id']}',
-      status: json['sorder_status'] as String? ?? 'pending',
+      status: _normalizeStatus(json['sorder_status'] as String? ?? 'pending'),
       amount: (json['amount'] as num?)?.toDouble() ?? 0,
       dueamount: (json['dueamount'] as num?)?.toDouble(),
+      blAmount: (json['bl_amount'] as num?)?.toDouble(),
       fixedtax: (json['fixedtax'] as num?)?.toDouble() ?? 0,
       paymentMode: json['payment_mode'] as String? ?? 'especes',
       notes: json['notes'] as String?,
@@ -119,9 +120,32 @@ class OrdersRemoteDataSource {
     final json = raw as Map<String, dynamic>;
     return OrderStatusHistoryEntity(
       id: (json['id'] as num).toInt(),
-      status: json['status'] as String? ?? '',
+      status: _normalizeStatus(json['status'] as String? ?? ''),
       notes: json['notes'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
+  }
+
+  static String _normalizeStatus(String raw) {
+    final status = raw.trim().toLowerCase();
+    switch (status) {
+      case 'canceled':
+      case 'annule':
+      case 'annulé':
+      case 'annulee':
+      case 'annulée':
+      case 'commande annule':
+      case 'commande annulé':
+        return 'cancelled';
+      case 'livre':
+      case 'livree':
+      case 'livré':
+      case 'livrée':
+      case 'recupere':
+      case 'récupéré':
+        return 'delivered';
+      default:
+        return status;
+    }
   }
 }

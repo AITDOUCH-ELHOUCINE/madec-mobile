@@ -120,6 +120,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         style: TextStyle(color: colors.textSecondary),
                       ),
                     )
+                  else if (state.paymentMethods.length == 1)
+                    // Un seul mode autorisé → pas d'écran de choix.
+                    CheckoutPaymentModes(
+                      strings: strings,
+                      availableModes: state.paymentMethods,
+                      selectedMode: selected,
+                      onModeChanged: (_) {},
+                    )
                   else
                     CheckoutPaymentModes(
                       strings: strings,

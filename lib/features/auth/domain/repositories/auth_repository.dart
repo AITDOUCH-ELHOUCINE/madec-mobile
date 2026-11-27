@@ -18,6 +18,10 @@ abstract class AuthRepository {
 
   Future<void> logout();
   Future<void> resetPassword(String email);
+  Future<void> confirmResetPassword({
+    required String token,
+    required String newPassword,
+  });
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

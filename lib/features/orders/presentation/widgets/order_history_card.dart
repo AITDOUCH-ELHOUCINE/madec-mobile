@@ -71,20 +71,20 @@ class OrderHistoryCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (isActive)
-                    Flexible(
-                      child: _StatusPill(label: strings.orderStatusLabel(order.status)),
-                    )
-                  else
-                    Flexible(
-                      child: _OrderDate(
-                        dateText: order.createdAt == null
-                            ? '--/--/--'
-                            : _dateFormat.format(order.createdAt!.toLocal()),
-                      ),
+                  Flexible(
+                    child: _StatusPill(
+                      status: order.status,
+                      label: strings.orderStatusLabel(order.status),
                     ),
+                  ),
                 ],
               ),
+              if (order.createdAt != null) ...[
+                const SizedBox(height: 8),
+                _OrderDate(
+                  dateText: _dateFormat.format(order.createdAt!.toLocal()),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 16),
@@ -148,22 +148,31 @@ class _ProductPreview extends StatelessWidget {
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
+  const _StatusPill({required this.status, required this.label});
 
+  final String status;
   final String label;
 
   @override
   Widget build(BuildContext context) {
+    final cancelled = status.toLowerCase() == 'cancelled' ||
+        status.toLowerCase() == 'canceled';
+    final bg = cancelled ? const Color(0xFFFFE5E8) : const Color(0xFFE8F3FB);
+    final fg = cancelled ? const Color(0xFFEB001B) : AppColors.primary;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F3FB),
+        color: bg,
         borderRadius: BorderRadius.circular(29),
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: AppColors.primary,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.right,
+        style: TextStyle(
+          color: fg,
           fontSize: 12,
           fontFamily: 'Inter',
           fontWeight: FontWeight.w600,

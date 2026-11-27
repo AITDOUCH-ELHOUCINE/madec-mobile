@@ -8,12 +8,15 @@ class CategoryGridTile extends StatelessWidget {
     required this.name,
     required this.image,
     required this.onTap,
+    this.imageSize = imageSizeDefault,
   });
 
   final String name;
   final String? image;
   final VoidCallback onTap;
+  final double imageSize;
 
+  static const imageSizeDefault = 140.0;
   static const _imageRadius = 16.0;
   static const _imageBg = Color(0xFFF3F4F6);
 
@@ -36,24 +39,21 @@ class CategoryGridTile extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: _imageBg,
-                  borderRadius: BorderRadius.circular(_imageRadius),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(_imageRadius),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: CategoryGridImage.build(
-                      image: image,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
+          SizedBox(
+            width: imageSize,
+            height: imageSize,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: _imageBg,
+                borderRadius: BorderRadius.circular(_imageRadius),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(_imageRadius),
+                child: CategoryGridImage.build(
+                  image: image,
+                  fit: BoxFit.cover,
+                  width: imageSize,
+                  height: imageSize,
                 ),
               ),
             ),

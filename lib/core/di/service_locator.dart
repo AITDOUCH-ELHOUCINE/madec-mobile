@@ -22,6 +22,7 @@ import 'package:my_madec/features/auth/data/repositories/auth_repository_impl.da
 import 'package:my_madec/features/auth/domain/repositories/auth_repository.dart';
 import 'package:my_madec/features/auth/domain/usecases/change_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/check_auth_status_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/confirm_reset_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/get_plafond_usecase.dart';
@@ -90,6 +91,8 @@ class ServiceLocator {
   static final LogoutUseCase logoutUseCase = LogoutUseCase(authRepository);
   static final ForgotPasswordUseCase forgotPasswordUseCase =
       ForgotPasswordUseCase(authRepository);
+  static final ConfirmResetPasswordUseCase confirmResetPasswordUseCase =
+      ConfirmResetPasswordUseCase(authRepository);
   static final CheckAuthStatusUseCase checkAuthStatusUseCase =
       CheckAuthStatusUseCase(authRepository);
   static final GetCurrentUserUseCase getCurrentUserUseCase =
@@ -167,6 +170,7 @@ class ServiceLocator {
         loginUseCase: loginUseCase,
         logoutUseCase: logoutUseCase,
         forgotPasswordUseCase: forgotPasswordUseCase,
+        confirmResetPasswordUseCase: confirmResetPasswordUseCase,
         getCurrentUserUseCase: getCurrentUserUseCase,
         changePasswordUseCase: changePasswordUseCase,
         updateProfileUseCase: updateProfileUseCase,

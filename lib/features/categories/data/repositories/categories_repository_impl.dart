@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:my_madec/features/categories/data/category_local_assets.dart';
 import 'package:my_madec/features/categories/data/datasources/catalog_remote_datasource.dart';
 import 'package:my_madec/features/categories/data/mappers/category_mapper.dart';
+import 'package:my_madec/features/categories/domain/catalog_scope.dart';
 import 'package:my_madec/features/categories/domain/category_not_found_exception.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
 import 'package:my_madec/features/categories/domain/repositories/categories_repository.dart';
@@ -42,12 +44,26 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     CategoryEntity category,
     List<CategoryEntity> subcategories,
     List<ProductEntity> products,
-  })> getCategoryDetail(int id) async {
+  })> getCategoryDetail(
+    int id, {
+    CatalogScope scope = CatalogScope.root,
+    int? parentRootId,
+  }) async {
     try {
-      return await _loadCategoryDetail(id, await _getTree());
+      return await _loadCategoryDetail(
+        id,
+        await _getTree(),
+        scope: scope,
+        parentRootId: parentRootId,
+      );
     } on CategoryNotFoundException {
       _invalidateTreeCache();
-      return _loadCategoryDetail(id, await _getTree(forceRefresh: true));
+      return _loadCategoryDetail(
+        id,
+        await _getTree(forceRefresh: true),
+        scope: scope,
+        parentRootId: parentRootId,
+      );
     }
   }
 
@@ -57,9 +73,16 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     List<ProductEntity> products,
   })> _loadCategoryDetail(
     int id,
-    List<Map<String, dynamic>> tree,
-  ) async {
-    final resolved = _resolveTreeNode(tree, id);
+    List<Map<String, dynamic>> tree, {
+    required CatalogScope scope,
+    int? parentRootId,
+  }) async {
+    final resolved = _resolveTreeNode(
+      tree,
+      id,
+      scope: scope,
+      parentRootId: parentRootId,
+    );
     if (resolved == null) {
       throw CategoryNotFoundException(id);
     }
@@ -68,7 +91,9 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     final sousNode = resolved.sousNode;
     final parentId = resolved.parentId;
 
-    final subcategories = _parseSubcategories(rootNode).map(_withLocalImage).toList();
+    // Subcategories always come from the root (tabs under the category).
+    final subcategories =
+        _parseSubcategories(rootNode).map(_withLocalImage).toList();
 
     final category = _withLocalImage(
       sousNode != null
@@ -76,12 +101,16 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
           : CategoryMapper.fromTreeNode(rootNode),
     );
 
-    final subNameToId = {for (final s in subcategories) s.name: s.id};
+    final subNameToId = {
+      for (final s in subcategories) s.name.trim().toLowerCase(): s.id,
+    };
     final brands = <String>{};
 
     final products = await _loadProducts(
       categorie: rootNode['name'] as String?,
-      sousCategorie: sousNode?['name'] as String?,
+      // Root open = whole category. Sous scope = that sous only.
+      sousCategorie:
+          scope == CatalogScope.sous ? (sousNode?['name'] as String?) : null,
       subNameToId: subNameToId,
     );
 
@@ -111,18 +140,32 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     );
   }
 
-  _ResolvedTreeNode? _resolveTreeNode(List<Map<String, dynamic>> tree, int id) {
-    for (final node in tree) {
-      if (_nodeId(node) == id) {
-        return _ResolvedTreeNode(rootNode: node);
+  _ResolvedTreeNode? _resolveTreeNode(
+    List<Map<String, dynamic>> tree,
+    int id, {
+    required CatalogScope scope,
+    int? parentRootId,
+  }) {
+    if (scope == CatalogScope.root) {
+      for (final node in tree) {
+        if (_nodeId(node) == id) {
+          return _ResolvedTreeNode(rootNode: node);
+        }
       }
+      return null;
+    }
+
+    // Sous scope: only match sous-categories (never a root with the same id).
+    for (final node in tree) {
+      final rootId = _nodeId(node);
+      if (parentRootId != null && rootId != parentRootId) continue;
       for (final raw in node['sous_categories'] as List? ?? []) {
         if (raw is! Map<String, dynamic>) continue;
         if (_nodeId(raw) == id) {
           return _ResolvedTreeNode(
             rootNode: node,
             sousNode: raw,
-            parentId: _nodeId(node),
+            parentId: rootId,
           );
         }
       }
@@ -144,22 +187,32 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     return subs;
   }
 
+  /// Backend OpenAPI: `page_size` max is 100 on `/products/mobile`.
+  static const _mobilePageSize = 100;
+
   Future<List<ProductEntity>> _loadProducts({
     required String? categorie,
     required String? sousCategorie,
     required Map<String, int> subNameToId,
   }) async {
     try {
-      final page = await _products.getMobileProducts(
-        categorie: categorie,
-        sousCategorie: sousCategorie,
-        pageSize: 500,
-      );
+      final raw = <ProductEntity>[];
+      var pageNum = 1;
+      while (true) {
+        final page = await _products.getMobileProducts(
+          categorie: categorie,
+          sousCategorie: sousCategorie,
+          page: pageNum,
+          pageSize: _mobilePageSize,
+        );
+        raw.addAll(page.items);
+        if (!page.hasMore || page.items.isEmpty) break;
+        pageNum++;
+      }
 
-      final items = page.items.map((product) {
-        final subId = product.sousCategorie != null
-            ? subNameToId[product.sousCategorie]
-            : null;
+      final items = raw.map((product) {
+        final key = product.sousCategorie?.trim().toLowerCase();
+        final subId = key == null || key.isEmpty ? null : subNameToId[key];
         return ProductEntity(
           id: product.id,
           productCode: product.productCode,
@@ -188,8 +241,14 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
           return a.name.compareTo(b.name);
         });
       return items;
-    } catch (_) {
-      return const [];
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint(
+          '[catalog] products load failed categorie=$categorie '
+          'sousCategorie=$sousCategorie: $e\n$st',
+        );
+      }
+      rethrow;
     }
   }
 

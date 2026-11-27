@@ -31,7 +31,7 @@ class _CartPageState extends State<CartPage> {
       builder: (context, cartState) {
         final items = cartState.items;
         final total = cartState.total;
-        final totalProducts = cartState.totalQuantity;
+        final totalProducts = items.length;
         final colors = context.appColors;
         final s = context.s;
 

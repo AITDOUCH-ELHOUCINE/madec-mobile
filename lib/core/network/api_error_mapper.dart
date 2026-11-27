@@ -71,15 +71,15 @@ class ApiErrorMapper {
     if (status == 401) {
       return MappedApiError(
         category: ApiErrorCategory.business,
-        message: _translate401(message),
+        message: _translate401(message, path: path),
       );
     }
-    if (status == 422) {
+    if (status == 400 || status == 422) {
+      final localized = _localizeKnownMessage(message) ??
+          _translate422(error.response?.data, path: path);
       return MappedApiError(
         category: ApiErrorCategory.business,
-        message: _translate422(error.response?.data, path: path) ??
-            message ??
-            _s('error_invalid_data'),
+        message: localized ?? _s('error_invalid_data'),
       );
     }
     if (status == 403) {
@@ -97,7 +97,7 @@ class ApiErrorMapper {
     if (status == 404) {
       return MappedApiError(
         category: ApiErrorCategory.business,
-        message: _s('error_not_found'),
+        message: _localizeKnownMessage(message) ?? _s('error_not_found'),
       );
     }
     if (status != null && status >= 500) {
@@ -107,10 +107,11 @@ class ApiErrorMapper {
       );
     }
 
-    if (message != null && _isUserFacingMessage(message)) {
+    final localized = _localizeKnownMessage(message);
+    if (localized != null) {
       return MappedApiError(
         category: ApiErrorCategory.business,
-        message: message,
+        message: localized,
       );
     }
 
@@ -176,22 +177,32 @@ class ApiErrorMapper {
         if (msg.contains('special-use') || msg.contains('.test')) {
           return _s('error_domain_test');
         }
-        // Login is matricule-based — never show "format email" on /auth/login.
-        if (isLogin && (field == 'email' || field == 'matricule')) {
-          return field == 'matricule'
+        // Login is user_login-based — never show "format email" on /auth/login.
+        if (isLogin &&
+            (field == 'email' ||
+                field == 'matricule' ||
+                field == 'user_login' ||
+                field == 'login')) {
+          return (field == 'matricule' ||
+                  field == 'user_login' ||
+                  field == 'login')
               ? _s('error_invalid_matricule')
               : _s('error_login_failed');
         }
         if (field == 'email') {
           return _s('error_invalid_email');
         }
-        if (field == 'matricule') {
+        if (field == 'matricule' ||
+            field == 'user_login' ||
+            field == 'login') {
           return _s('error_invalid_matricule');
         }
         if (field == 'password') {
           return _s('error_invalid_password');
         }
-        if (msg.isNotEmpty && _isUserFacingMessage(msg)) return msg;
+        if (msg.isNotEmpty && _isUserFacingMessage(msg)) {
+          return _localizeKnownMessage(msg) ?? _sanitizeLoginWording(msg);
+        }
       }
     }
 
@@ -208,13 +219,19 @@ class ApiErrorMapper {
                 msg.toLowerCase().contains('email'))) {
           return _s('error_login_failed');
         }
-        if (locStr.contains('matricule')) {
+        if (locStr.contains('matricule') ||
+            locStr.contains('user_login') ||
+            locStr.endsWith('.login') ||
+            locStr == 'login' ||
+            locStr.contains('body.login')) {
           return _s('error_invalid_matricule');
         }
         if (locStr.contains('email') || msg.toLowerCase().contains('email')) {
           return _s('error_invalid_email');
         }
-        if (msg.isNotEmpty && _isUserFacingMessage(msg)) return msg;
+        if (msg.isNotEmpty && _isUserFacingMessage(msg)) {
+          return _localizeKnownMessage(msg) ?? _sanitizeLoginWording(msg);
+        }
       }
     }
 
@@ -231,25 +248,27 @@ class ApiErrorMapper {
     if (error is Map<String, dynamic>) {
       final msg = error['message'];
       if (msg is String && msg.isNotEmpty && _isUserFacingMessage(msg)) {
-        return msg;
+        return _localizeKnownMessage(msg) ?? _sanitizeLoginWording(msg);
       }
     }
 
     final detail = data['detail'];
     if (detail is String && detail.isNotEmpty && _isUserFacingMessage(detail)) {
-      return detail;
+      return _localizeKnownMessage(detail) ?? _sanitizeLoginWording(detail);
     }
     if (detail is List && detail.isNotEmpty) {
       final first = detail.first;
       if (first is Map && first['msg'] is String) {
         final msg = first['msg'] as String;
-        if (_isUserFacingMessage(msg)) return msg;
+        if (_isUserFacingMessage(msg)) {
+          return _localizeKnownMessage(msg) ?? _sanitizeLoginWording(msg);
+        }
       }
     }
 
     final message = data['message'];
     if (message is String && message.isNotEmpty && _isUserFacingMessage(message)) {
-      return message;
+      return _localizeKnownMessage(message) ?? _sanitizeLoginWording(message);
     }
 
     return null;
@@ -279,13 +298,22 @@ class ApiErrorMapper {
     return _s('error_plafond_exceeded');
   }
 
-  static String _translate401(String? backendMessage) {
+  static String _translate401(String? backendMessage, {String? path}) {
+    final localized = _localizeKnownMessage(backendMessage);
+    if (localized != null) return localized;
+
     final msg = (backendMessage ?? '').toLowerCase();
+    final isReset = path != null && path.contains('reset-password');
+    if (isReset && (msg.contains('token') || msg.contains('reset'))) {
+      return _s('error_reset_token_invalid');
+    }
     if (msg.contains('current password')) {
       return _s('error_wrong_password');
     }
     if (msg.contains('invalid email or password') ||
         msg.contains('invalid matricule or password') ||
+        msg.contains('invalid login or password') ||
+        msg.contains('invalid user_login') ||
         msg.contains('incorrect') ||
         msg.contains('invalid')) {
       return _s('error_login_failed');
@@ -294,5 +322,49 @@ class ApiErrorMapper {
       return _s('error_account_disabled');
     }
     return _s('error_login_failed');
+  }
+
+  /// Map known English/API messages to localized app strings — never show raw EN.
+  static String? _localizeKnownMessage(String? backendMessage) {
+    if (backendMessage == null || backendMessage.isEmpty) return null;
+    final msg = backendMessage.toLowerCase();
+
+    if (msg.contains('invalid or expired reset token') ||
+        msg.contains('expired reset token') ||
+        msg.contains('invalid reset token') ||
+        (msg.contains('reset') && msg.contains('token') &&
+            (msg.contains('invalid') || msg.contains('expired'))) ||
+        (msg.contains('token') &&
+            (msg.contains('expired') || msg.contains('invalid')) &&
+            msg.contains('reset'))) {
+      return _s('error_reset_token_invalid');
+    }
+    if (msg.contains('current password')) {
+      return _s('error_wrong_password');
+    }
+    if (msg.contains('invalid email or password') ||
+        msg.contains('invalid matricule or password') ||
+        msg.contains('invalid login or password')) {
+      return _s('error_login_failed');
+    }
+    if (msg.contains('disabled') || msg.contains('inactive')) {
+      return _s('error_account_disabled');
+    }
+    if (msg.contains('buyer') || msg.contains('acheteur')) {
+      return _s('error_buyer_only_login');
+    }
+    if (msg.contains('plafond')) {
+      return _s('error_plafond_exceeded');
+    }
+
+    return null;
+  }
+
+  /// Remplace le wording legacy « matricule » par « login » dans les msgs API.
+  static String _sanitizeLoginWording(String message) {
+    return message
+        .replaceAll(RegExp(r'\bMatricule\b'), 'Login')
+        .replaceAll(RegExp(r'\bmatricule\b'), 'login')
+        .replaceAll(RegExp(r'\bMATRICULE\b'), 'LOGIN');
   }
 }

@@ -7,6 +7,7 @@ import 'package:my_madec/core/di/service_locator.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_event.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_state.dart';
+import 'package:my_madec/features/categories/domain/catalog_scope.dart';
 import 'package:my_madec/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:my_madec/features/categories/presentation/bloc/categories_event.dart';
 import 'package:my_madec/features/home/presentation/bloc/home_bloc.dart';
@@ -129,7 +130,13 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
     final categories = context.read<CategoriesBloc>();
     final selected = categories.state.selectedCategory;
     if (selected != null) {
-      categories.add(CategoryDetailLoadRequested(selected.id, silent: true));
+      categories.add(
+        CategoryDetailLoadRequested(
+          selected.parentId ?? selected.id,
+          scope: CatalogScope.root,
+          silent: true,
+        ),
+      );
     }
 
     final orders = context.read<OrdersBloc>();

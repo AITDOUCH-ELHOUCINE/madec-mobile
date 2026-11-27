@@ -23,6 +23,13 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> resetPassword(String email) => _remote.resetPasswordRequest(email);
 
   @override
+  Future<void> confirmResetPassword({
+    required String token,
+    required String newPassword,
+  }) =>
+      _remote.resetPasswordConfirm(token: token, newPassword: newPassword);
+
+  @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

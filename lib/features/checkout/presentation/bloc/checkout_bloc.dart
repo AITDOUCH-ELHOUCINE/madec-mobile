@@ -41,6 +41,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       CartService.instance.setPlafond(
         remaining: plafond.remaining,
         mensuel: plafond.plafondMensuel,
+        spent: plafond.spentThisMonth,
         overwrite: true,
       );
     } catch (_) {}
@@ -66,12 +67,14 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
           ? await remote.getMyPaymentMethods()
           : const ['especes'];
       final normalized = methods.isEmpty ? const ['especes'] : methods;
-      final tax = CheckoutState.computeTax(subtotal, null, rate);
+      // Un seul mode → sélection auto (pas de choix utilisateur).
+      final selected = normalized.length == 1 ? normalized.first : null;
+      final tax = CheckoutState.computeTax(subtotal, selected, rate);
       emit(
         state.copyWith(
           isLoading: false,
           paymentMethods: normalized,
-          selectedPaymentMode: null,
+          selectedPaymentMode: selected,
           cartSubtotal: subtotal,
           cashFeeRate: rate,
           fixedTax: tax.fixedTax,
@@ -80,12 +83,13 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         ),
       );
     } catch (_) {
-      final tax = CheckoutState.computeTax(subtotal, null, rate);
+      const fallback = ['especes'];
+      final tax = CheckoutState.computeTax(subtotal, fallback.first, rate);
       emit(
         state.copyWith(
           isLoading: false,
-          paymentMethods: const ['carte', 'especes'],
-          selectedPaymentMode: null,
+          paymentMethods: fallback,
+          selectedPaymentMode: fallback.first,
           cartSubtotal: subtotal,
           cashFeeRate: rate,
           fixedTax: tax.fixedTax,
@@ -100,6 +104,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     CheckoutPaymentModeChanged event,
     Emitter<CheckoutState> emit,
   ) {
+    if (!state.paymentMethods.contains(event.mode)) return;
     final tax =
         CheckoutState.computeTax(state.cartSubtotal, event.mode, state.cashFeeRate);
     emit(state.copyWith(
@@ -126,7 +131,17 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       ));
       return;
     }
-    final paymentMode = event.paymentMode ?? state.selectedPaymentMode;
+    var paymentMode = event.paymentMode ?? state.selectedPaymentMode;
+    if (paymentMode == null && state.paymentMethods.length == 1) {
+      paymentMode = state.paymentMethods.first;
+    }
+    if (paymentMode == null ||
+        !state.paymentMethods.contains(paymentMode)) {
+      emit(state.copyWith(
+        errorMessage: AppStrings.I.get('checkout_no_payment'),
+      ));
+      return;
+    }
     final dueAmount =
         CheckoutState.computeTax(state.cartSubtotal, paymentMode, state.cashFeeRate)
             .dueAmount;

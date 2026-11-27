@@ -5,6 +5,7 @@ import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/widgets/app_header.dart';
 import 'package:my_madec/core/widgets/async_state_view.dart';
 import 'package:my_madec/core/widgets/quick_filters_row.dart';
+import 'package:my_madec/features/categories/domain/catalog_scope.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
 import 'package:my_madec/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:my_madec/features/categories/presentation/bloc/categories_event.dart';
@@ -47,61 +48,85 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
       _promotionsOnly ||
       _newProductsOnly;
 
+  int? _routeCategoryId(BuildContext context) =>
+      int.tryParse(GoRouterState.of(context).pathParameters['id'] ?? '');
+
+  void _syncRouteCategory(BuildContext context) {
+    final id = _routeCategoryId(context);
+    if (id == null || id == _loadedCategoryId) return;
+    _loadedCategoryId = id;
+    _selectedSubcategoryTabId = null;
+    _resetFilters();
+    // Grid / deep-link always open a ROOT category (IDs can collide with sous).
+    context.read<CategoriesBloc>().add(
+          CategoryDetailLoadRequested(id, scope: CatalogScope.root),
+        );
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final id = int.tryParse(GoRouterState.of(context).pathParameters['id'] ?? '');
-    if (id != null && id != _loadedCategoryId) {
-      _loadedCategoryId = id;
-      _selectedSubcategoryTabId = null;
-      _resetFilters();
-      _loadCategory(id);
-    }
+    _syncRouteCategory(context);
+  }
+
+  @override
+  void didUpdateWidget(covariant CategoryDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncRouteCategory(context);
   }
 
   Future<void> _loadCategory(int id) async {
-    if (mounted) {
-      context.read<CategoriesBloc>().add(CategoryDetailLoadRequested(id));
+    if (!mounted) return;
+    setState(() {
+      _loadedCategoryId = id;
+      _selectedSubcategoryTabId = null;
+      _resetFilters();
+    });
+    context.read<CategoriesBloc>().add(
+          CategoryDetailLoadRequested(id, scope: CatalogScope.root),
+        );
+  }
+
+  int _selectedRootId(CategoriesState state) {
+    final pending = _loadedCategoryId ?? _routeCategoryId(context);
+    if (pending != null) {
+      for (final root in state.rootCategories) {
+        if (root.id == pending) return pending;
+      }
     }
+    final category = state.selectedCategory;
+    if (category == null) return 0;
+    return category.parentId ?? category.id;
   }
 
   List<ProductEntity> _baseProducts(CategoriesState state, CategoryEntity category) {
     final all = state.categoryProducts;
     if (_selectedSubcategoryTabId != null) {
-      return _productsForSubcategoryEntity(state, _selectedSubcategoryTabId!);
+      return _productsForSubcategory(state, _selectedSubcategoryTabId!);
     }
-
-    if (state.subcategories.isNotEmpty) {
-      final merged = <ProductEntity>[];
-      for (final sub in state.subcategories) {
-        merged.addAll(_productsForSubcategoryEntity(state, sub.id));
-      }
-      return merged.isEmpty ? all : merged;
-    }
-
-    final byCategory = all.where((p) => p.subcategoryId == category.id).toList();
-    return byCategory.isEmpty ? all : byCategory;
+    // Root view: keep API products as-is (already filtered by categorie).
+    return all;
   }
 
-  List<ProductEntity> _productsForSubcategoryEntity(
+  bool _productBelongsToSub(ProductEntity product, CategoryEntity sub) {
+    if (product.subcategoryId != null && product.subcategoryId == sub.id) {
+      return true;
+    }
+    final productSub = product.sousCategorie?.trim().toLowerCase();
+    if (productSub == null || productSub.isEmpty) return false;
+    return productSub == sub.name.trim().toLowerCase();
+  }
+
+  List<ProductEntity> _productsForSubcategory(
     CategoriesState state,
     int subcategoryId,
   ) {
-    final all = state.categoryProducts;
-    if (all.isEmpty) return const [];
-
-    final filtered = all.where((p) => p.subcategoryId == subcategoryId).toList();
-    if (filtered.isNotEmpty) return filtered;
-
-    final subs = state.subcategories;
-    if (subs.isEmpty) return all;
-
-    final idx = subs.indexWhere((s) => s.id == subcategoryId);
-    if (idx < 0) return all.take(4).toList();
-
-    final chunk = (all.length / subs.length).ceil().clamp(1, all.length);
-    final start = (idx * chunk).clamp(0, all.length);
-    return all.skip(start).take(chunk).toList();
+    final sub =
+        state.subcategories.where((s) => s.id == subcategoryId).firstOrNull;
+    if (sub == null) return const [];
+    return state.categoryProducts
+        .where((p) => _productBelongsToSub(p, sub))
+        .toList();
   }
 
   // Type = product.typeProduit only (client-facing classification, e.g.
@@ -208,35 +233,27 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     CategoriesState state,
     List<ProductEntity> products,
   ) {
-    final groups = <String, List<MockProduct>>{};
-
-    for (final sub in state.subcategories) {
-      final subProducts = products.where((p) => p.subcategoryId == sub.id).toList();
-      if (subProducts.isNotEmpty) {
-        groups[sub.name] = subProducts.map(toMockProduct).toList();
-      }
-    }
-
-    if (groups.isNotEmpty) return groups;
-
     if (state.subcategories.isEmpty) {
       return {
         context.s.get('common_products'): products.map(toMockProduct).toList(),
       };
     }
 
-    if (products.isEmpty) return groups;
-
-    final chunk =
-        (products.length / state.subcategories.length).ceil().clamp(1, products.length);
-    for (var i = 0; i < state.subcategories.length; i++) {
-      final start = (i * chunk).clamp(0, products.length);
-      final slice = products.skip(start).take(chunk).toList();
-      if (slice.isNotEmpty) {
-        groups[state.subcategories[i].name] = slice.map(toMockProduct).toList();
+    final groups = <String, List<MockProduct>>{};
+    for (final sub in state.subcategories) {
+      final subProducts =
+          products.where((p) => _productBelongsToSub(p, sub)).toList();
+      if (subProducts.isNotEmpty) {
+        groups[sub.name] = subProducts.map(toMockProduct).toList();
       }
     }
 
+    // Never invent chunks across sous-categories — unmatched stay in one bucket.
+    if (groups.isEmpty && products.isNotEmpty) {
+      return {
+        context.s.get('common_products'): products.map(toMockProduct).toList(),
+      };
+    }
     return groups;
   }
 
@@ -337,12 +354,6 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
         .firstOrNull;
   }
 
-  int _selectedRootId(CategoriesState state) {
-    final category = state.selectedCategory;
-    if (category == null) return 0;
-    return category.parentId ?? category.id;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -356,12 +367,14 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
       body: BlocBuilder<CategoriesBloc, CategoriesState>(
         builder: (context, state) {
           final category = state.selectedCategory;
+          // Keep the top category filter visible while products reload.
+          final blockingLoad = state.isLoading && category == null;
           return AsyncStateView(
-            isLoading: state.isLoading,
-            errorMessage: state.errorMessage,
+            isLoading: blockingLoad,
+            errorMessage: category == null ? state.errorMessage : null,
             isEmpty: category == null,
             onRetry: () {
-              final id = _loadedCategoryId;
+              final id = _loadedCategoryId ?? _routeCategoryId(context);
               if (id != null) _loadCategory(id);
             },
             contentBuilder: (_) => _buildBody(context, state),
@@ -380,6 +393,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     final types = _typesForCategory(category, state);
     final productGroups = _buildProductGroups(state, category, filteredProducts);
     final showSectionPreviews = !_hasActiveFilter && _expandedSectionName == null;
+    final productsLoading = state.isLoading;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -389,9 +403,18 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
           selectedCategoryId: selectedRootId,
           onCategorySelected: (cat) {
             if (cat.id == selectedRootId) return;
+            _loadCategory(cat.id);
             context.go('/catalogue/categories/${cat.id}');
           },
         ),
+        if (state.errorMessage != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              state.errorMessage!,
+              style: const TextStyle(color: Color(0xFFEB001B), fontSize: 13),
+            ),
+          ),
         if (state.subcategories.isNotEmpty)
           CategorySubcategoryTabs(
             subcategories: state.subcategories,
@@ -426,13 +449,11 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
           }),
         ),
         Expanded(
-          child: showSectionPreviews
-              ? _buildSectionPreviews(productGroups)
-              : _buildFlatProductView(
-                  productGroups,
-                  showBack: _expandedSectionName != null && !_hasActiveFilter,
-                  onBack: () => setState(() => _expandedSectionName = null),
-                ),
+          child: productsLoading
+              ? const Center(child: CircularProgressIndicator())
+              : showSectionPreviews
+                  ? _buildSectionPreviews(productGroups)
+                  : _buildFlatProductView(productGroups),
         ),
       ],
     );
@@ -464,11 +485,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     );
   }
 
-  Widget _buildFlatProductView(
-    Map<String, List<MockProduct>> groups, {
-    bool showBack = false,
-    VoidCallback? onBack,
-  }) {
+  Widget _buildFlatProductView(Map<String, List<MockProduct>> groups) {
     if (groups.isEmpty) {
       return Center(
         child: Text(
@@ -483,16 +500,8 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        if (showBack)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: IconButton(
-              onPressed: onBack,
-              icon: const Icon(Icons.arrow_back, color: Color(0xFF00578F)),
-            ),
-          ),
         Padding(
-          padding: EdgeInsets.fromLTRB(16, showBack ? 0 : 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Text(
             entry.key,
             style: const TextStyle(

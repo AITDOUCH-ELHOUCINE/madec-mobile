@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,6 +15,7 @@ import 'package:my_madec/core/widgets/app_lifecycle_sync.dart';
 import 'package:my_madec/core/widgets/offline_overlay.dart';
 import 'package:my_madec/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:my_madec/features/auth/presentation/pages/login_page.dart';
+import 'package:my_madec/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:my_madec/features/auth/presentation/pages/welcome_page.dart';
 import 'package:my_madec/features/brands/presentation/pages/brand_detail_page.dart';
 import 'package:my_madec/features/brands/presentation/pages/brands_page.dart';
@@ -40,6 +43,7 @@ import 'package:my_madec/features/search/presentation/pages/search_page.dart';
 import 'package:my_madec/features/promotions/presentation/pages/promotions_page.dart';
 import 'package:my_madec/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:my_madec/core/security/order_id_validator.dart';
+import 'package:my_madec/core/services/deep_link_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,16 +63,20 @@ class MyMadecApp extends StatefulWidget {
 
 class _MyMadecAppState extends State<MyMadecApp> {
   late final GoRouter _router;
+  late final DeepLinkService _deepLinks;
 
   @override
   void initState() {
     super.initState();
     _router = _buildRouter();
+    _deepLinks = DeepLinkService()..setRouter(_router);
     ServiceLocator.pushNotificationService.setRouter(_router);
+    unawaited(_deepLinks.start());
   }
 
   @override
   void dispose() {
+    unawaited(_deepLinks.dispose());
     ServiceLocator.connectivityService.dispose();
     ServiceLocator.pushNotificationService.dispose();
     super.dispose();
@@ -137,12 +145,29 @@ GoRouter _buildRouter() {
   initialLocation: '/welcome',
   redirect: (context, state) async {
     final isLoggedIn = await ServiceLocator.checkAuthStatusUseCase();
-    final loc = state.uri.toString();
-    final isPublic = loc == '/welcome' || loc == '/login' || loc == '/forgot-password';
+    final uri = state.uri;
+    final path = uri.path;
+    final host = uri.host;
+    final token = uri.queryParameters['token'];
+
+    // Custom scheme mymadec://reset-password?token=... → host is path segment.
+    if (host == 'reset-password') {
+      final dest = (token != null && token.isNotEmpty)
+          ? '/reset-password?token=${Uri.encodeComponent(token)}'
+          : '/reset-password';
+      if (path != '/reset-password') return dest;
+    }
+
+    final isResetPassword =
+        path == '/reset-password' || host == 'reset-password';
+    final isPublic = path == '/welcome' ||
+        path == '/login' ||
+        path == '/forgot-password' ||
+        isResetPassword;
 
     if (!isLoggedIn && !isPublic) return '/welcome';
-    if (isLoggedIn && (loc == '/welcome' || loc == '/login')) return '/home';
-    if (loc == '/') return '/home';
+    if (isLoggedIn && (path == '/welcome' || path == '/login')) return '/home';
+    if (path == '/') return '/home';
     return null;
   },
   routes: [
@@ -157,6 +182,12 @@ GoRouter _buildRouter() {
     GoRoute(
       path: '/forgot-password',
       builder: (context, state) => const ForgotPasswordPage(),
+    ),
+    GoRoute(
+      path: '/reset-password',
+      builder: (context, state) => ResetPasswordPage(
+        initialToken: state.uri.queryParameters['token'],
+      ),
     ),
     ShellRoute(
       builder: (context, state, child) => MainShellPage(child: child),

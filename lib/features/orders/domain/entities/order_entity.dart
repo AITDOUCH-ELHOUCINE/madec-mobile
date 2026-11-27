@@ -43,6 +43,7 @@ class OrderEntity {
     required this.status,
     required this.amount,
     this.dueamount,
+    this.blAmount,
     this.fixedtax = 0,
     this.paymentMode = 'especes',
     this.notes,
@@ -58,6 +59,8 @@ class OrderEntity {
   final String status;
   final double amount;
   final double? dueamount;
+  /// Montant BL (articles validés Assabil/ETL) — prioritaire pour le total affiché.
+  final double? blAmount;
   final double fixedtax;
   final String paymentMode;
   final String? notes;
@@ -69,7 +72,7 @@ class OrderEntity {
 
   // UI compatibility
   String get orderNumber => sorderCode;
-  double get total => dueamount ?? amount;
+  double get total => blAmount ?? dueamount ?? amount;
 
   bool get isActive =>
       status == 'pending' ||

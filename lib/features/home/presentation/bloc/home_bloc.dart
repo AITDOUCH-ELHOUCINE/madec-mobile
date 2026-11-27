@@ -29,12 +29,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       // Prefer dedicated plafond endpoint (source of truth for solde).
       var remaining = data.plafondRemaining;
       var mensuel = data.plafondMensuel;
+      var spent = data.plafondSpent;
       final getPlafond = _getPlafondUseCase;
       if (getPlafond != null) {
         try {
           final plafond = await getPlafond();
           remaining = plafond.remaining ?? remaining;
           mensuel = plafond.plafondMensuel ?? mensuel;
+          spent = plafond.spentThisMonth;
           if (kDebugMode) {
             debugPrint(
               '[plafond] mensuel=$mensuel spent=${plafond.spentThisMonth} '
@@ -51,6 +53,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       CartService.instance.setPlafond(
         remaining: remaining,
         mensuel: mensuel,
+        spent: spent,
         overwrite: true,
       );
 

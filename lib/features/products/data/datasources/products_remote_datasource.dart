@@ -25,6 +25,7 @@ class ProductsRemoteDataSource {
       queryParameters: {
         'page': page,
         'page_size': pageSize,
+        'is_active': true,
         if (categorie != null) 'categorie': categorie,
         if (sousCategorie != null) 'sous_categorie': sousCategorie,
         if (societyCode != null) 'society_code': societyCode,
@@ -35,9 +36,19 @@ class ProductsRemoteDataSource {
         if (priceMax != null) 'price_max': priceMax,
       },
     );
-    return PaginatedResponse.fromJson(
+    final pageData = PaginatedResponse.fromJson(
       response.data as Map<String, dynamic>,
       ProductMapper.fromMobileJson,
+    );
+    // Mobile: actifs + catégorie & sous-catégorie obligatoires.
+    final visible =
+        pageData.items.where(ProductMapper.isVisibleOnMobile).toList();
+    return PaginatedResponse(
+      items: visible,
+      total: visible.length,
+      page: pageData.page,
+      pageSize: pageData.pageSize,
+      pages: pageData.pages,
     );
   }
 
@@ -84,11 +95,21 @@ class ProductsRemoteDataSource {
         'search': query,
         'page': page,
         'page_size': pageSize,
+        'is_active': true,
       },
     );
-    return PaginatedResponse.fromJson(
+    final pageData = PaginatedResponse.fromJson(
       response.data as Map<String, dynamic>,
       ProductMapper.fromMobileJson,
+    );
+    final visible =
+        pageData.items.where(ProductMapper.isVisibleOnMobile).toList();
+    return PaginatedResponse(
+      items: visible,
+      total: visible.length,
+      page: pageData.page,
+      pageSize: pageData.pageSize,
+      pages: pageData.pages,
     );
   }
 
@@ -109,11 +130,32 @@ class ProductsRemoteDataSource {
 
   Future<ProductEntity> getById(int id) async {
     final response = await _dio.get('${ApiEndpoints.products}/$id');
-    return ProductMapper.fromJson(response.data as Map<String, dynamic>);
+    final product =
+        ProductMapper.fromJson(response.data as Map<String, dynamic>);
+    if (!ProductMapper.isVisibleOnMobile(product)) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        type: DioExceptionType.badResponse,
+        message: 'Product not visible on mobile catalogue',
+      );
+    }
+    return product;
   }
 
   Future<ProductEntity> getByCode(String productCode) async {
-    final response = await _dio.get('${ApiEndpoints.products}/by-code/$productCode');
-    return ProductMapper.fromJson(response.data as Map<String, dynamic>);
+    final response =
+        await _dio.get('${ApiEndpoints.products}/by-code/$productCode');
+    final product =
+        ProductMapper.fromJson(response.data as Map<String, dynamic>);
+    if (!ProductMapper.isVisibleOnMobile(product)) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        type: DioExceptionType.badResponse,
+        message: 'Product not visible on mobile catalogue',
+      );
+    }
+    return product;
   }
 }

@@ -49,7 +49,7 @@ class AppStrings {
   }
 
   String orderStatusLabel(String status) {
-    switch (status) {
+    switch (status.trim().toLowerCase()) {
       case 'pending':
         return get('order_status_pending');
       case 'validated':
@@ -61,6 +61,7 @@ class AppStrings {
       case 'delivered':
         return get('order_status_delivered');
       case 'cancelled':
+      case 'canceled':
         return get('order_status_cancelled');
       default:
         return status;

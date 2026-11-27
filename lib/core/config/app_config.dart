@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   AppConfig._();
 
-  static const String _defaultServer = 'http://194.164.72.226:8000';
-  static const String _defaultMedia = 'http://194.164.72.226:8034';
+  static const String _defaultServer = 'http://mymadec.madec.ma:9843';
+  static const String _defaultMedia = 'http://mymadec.madec.ma:9843';
 
   static const String serverBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -18,6 +18,13 @@ class AppConfig {
   );
 
   static String get apiBaseUrl => '$serverBaseUrl/api/v1';
+
+  /// Custom scheme for password-reset emails (opens the app, not admin web).
+  /// Backend email CTA should use: `mymadec://reset-password?token={token}`
+  static const String deepLinkScheme = 'mymadec';
+
+  static String resetPasswordDeepLink(String token) =>
+      '$deepLinkScheme://reset-password?token=${Uri.encodeComponent(token)}';
 
   /// SHA-256 fingerprint of the server certificate (hex, optional pinning).
   static const String tlsPinSha256 = String.fromEnvironment(
@@ -67,8 +74,17 @@ class AppConfig {
     if (normalized.startsWith('/app/uploads/')) {
       normalized = normalized.substring('/app'.length);
     }
+    if (normalized.startsWith('uploads/')) {
+      normalized = '/$normalized';
+    }
+    if (normalized.startsWith('products/')) {
+      normalized = '/uploads/$normalized';
+    }
     if (!normalized.startsWith('/')) {
       normalized = '/$normalized';
+    }
+    if (normalized.startsWith('/products/')) {
+      normalized = '/uploads$normalized';
     }
     if (!normalized.startsWith('/uploads/')) {
       return '';
@@ -133,7 +149,15 @@ class AppConfig {
         '$serverBaseUrl$productPath',
       ]);
     }
-    return [];
+
+    // Relative paths like products/xxx.png already normalized above; last resort.
+    final guessed = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+    return _uniqueUrls([
+      '$mediaBaseUrl$guessed',
+      '$serverBaseUrl$guessed',
+      '$mediaBaseUrl/uploads$guessed',
+      '$serverBaseUrl/uploads$guessed',
+    ]);
   }
 
   static List<String> _uniqueUrls(Iterable<String> urls) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -93,17 +95,32 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 promotionsTitle: context.s.get('home_promotions'),
               );
 
+              final screenWidth = MediaQuery.sizeOf(context).width;
+              const horizontalPadding = 32.0;
+              const crossAxisSpacing = 12.0;
+              const crossAxisCount = 3;
+              final cellWidth =
+                  (screenWidth - horizontalPadding - crossAxisSpacing) /
+                      crossAxisCount;
+              final imageSide = math.min(
+                CategoryGridTile.imageSizeDefault,
+                cellWidth,
+              );
+              const imageTextGap = 8.0;
+              const textBlockHeight = 40.0;
+              final tileHeight = imageSide + imageTextGap + textBlockHeight;
+
               return CustomScrollView(
                 slivers: [
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     sliver: SliverGrid(
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 20,
-                        childAspectRatio: 0.70,
+                          SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        crossAxisSpacing: crossAxisSpacing,
+                        mainAxisSpacing: 16,
+                        childAspectRatio: cellWidth / tileHeight,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
@@ -114,6 +131,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             return CategoryGridTile(
                               name: cat.name,
                               image: cat.image,
+                              imageSize: imageSide,
                               onTap: () => context.push(
                                 '/catalogue/categories/${cat.id}',
                               ),
@@ -123,6 +141,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                           return CategoryGridTile(
                             name: item.title!,
                             image: item.image,
+                            imageSize: imageSide,
                             onTap: () => context.push(item.route!),
                           );
                         },

@@ -11,9 +11,16 @@ class AuthRemoteDataSource {
     required String matricule,
     required String password,
   }) async {
+    // UI = Login (USER_LOGIN). L'API exige encore la clé JSON `matricule`
+    // (valeur = user_login). On envoie aussi user_login pour la migration BE.
     final response = await _dio.post(
       ApiEndpoints.login,
-      data: {'matricule': matricule, 'password': password},
+      data: {
+        'matricule': matricule,
+        'user_login': matricule,
+        'login': matricule,
+        'password': password,
+      },
     );
     return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
   }
@@ -39,6 +46,19 @@ class AuthRemoteDataSource {
 
   Future<void> resetPasswordRequest(String email) async {
     await _dio.post(ApiEndpoints.resetPasswordRequest, data: {'email': email});
+  }
+
+  Future<void> resetPasswordConfirm({
+    required String token,
+    required String newPassword,
+  }) async {
+    await _dio.post(
+      ApiEndpoints.resetPasswordConfirm,
+      data: {
+        'token': token,
+        'new_password': newPassword,
+      },
+    );
   }
 
   Future<void> changePassword({

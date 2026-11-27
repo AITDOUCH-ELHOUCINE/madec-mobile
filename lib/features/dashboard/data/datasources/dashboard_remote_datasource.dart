@@ -64,9 +64,12 @@ class DashboardRemoteDataSource {
     return OrderEntity(
       id: (json['id'] as num).toInt(),
       sorderCode: json['sorder_code'] as String? ?? '',
-      status: json['sorder_status'] as String? ?? 'pending',
+      status: _normalizeOrderStatus(
+        json['sorder_status'] as String? ?? 'pending',
+      ),
       amount: (json['dueamount'] as num?)?.toDouble() ?? 0,
       dueamount: (json['dueamount'] as num?)?.toDouble() ?? 0,
+      blAmount: (json['bl_amount'] as num?)?.toDouble(),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -80,7 +83,7 @@ class DashboardRemoteDataSource {
     return OrderLineEntity(
       productCode: json['product_code'] as String? ?? '',
       productName: json['product_name'] as String? ?? '',
-      imagePath: json['image_path'] as String?,
+      imagePath: json['image_path'] as String? ?? json['image'] as String?,
     );
   }
 
@@ -90,7 +93,7 @@ class DashboardRemoteDataSource {
       id: (json['id'] as num).toInt(),
       title: json['title'] as String?,
       subtitle: json['subtitle'] as String?,
-      imagePath: json['image_path'] as String?,
+      imagePath: json['image_path'] as String? ?? json['image'] as String?,
       linkUrl: json['link_url'] as String?,
       position: (json['position'] as num?)?.toInt() ?? 0,
     );
@@ -103,5 +106,24 @@ class DashboardRemoteDataSource {
       return double.tryParse(value.trim().replaceAll(',', '.'));
     }
     return null;
+  }
+
+  static String _normalizeOrderStatus(String raw) {
+    final status = raw.trim().toLowerCase();
+    switch (status) {
+      case 'canceled':
+      case 'annule':
+      case 'annulé':
+      case 'annulee':
+      case 'annulée':
+        return 'cancelled';
+      case 'livre':
+      case 'livree':
+      case 'livré':
+      case 'livrée':
+        return 'delivered';
+      default:
+        return status;
+    }
   }
 }

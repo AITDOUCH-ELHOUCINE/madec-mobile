@@ -14,6 +14,7 @@ class HomeData {
     this.banners = const [],
     this.plafondRemaining,
     this.plafondMensuel,
+    this.plafondSpent = 0,
     this.unreadNotifications = 0,
   });
 
@@ -26,6 +27,7 @@ class HomeData {
   final List<BannerEntity> banners;
   final double? plafondRemaining;
   final double? plafondMensuel;
+  final double plafondSpent;
   final int unreadNotifications;
 
   HomeData copyWith({
@@ -38,6 +40,7 @@ class HomeData {
     List<BannerEntity>? banners,
     double? plafondRemaining,
     double? plafondMensuel,
+    double? plafondSpent,
     int? unreadNotifications,
   }) {
     return HomeData(
@@ -50,6 +53,7 @@ class HomeData {
       banners: banners ?? this.banners,
       plafondRemaining: plafondRemaining ?? this.plafondRemaining,
       plafondMensuel: plafondMensuel ?? this.plafondMensuel,
+      plafondSpent: plafondSpent ?? this.plafondSpent,
       unreadNotifications: unreadNotifications ?? this.unreadNotifications,
     );
   }

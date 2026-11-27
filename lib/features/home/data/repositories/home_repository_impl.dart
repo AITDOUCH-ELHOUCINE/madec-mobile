@@ -40,17 +40,12 @@ class HomeRepositoryImpl implements HomeRepository {
     final promotions = await promotionsFuture;
     final liquidationItems = await liquidationsFuture;
     final recentOrders = await _enrichRecentOrders(dashboard.recentOrders);
-    var newArrivals = dashboard.newArrivals;
-    if (newArrivals.isEmpty) {
-      newArrivals = await _safeNewArrivals();
-    }
 
+    // Nouveautés + achats fréquents: admin dashboard only (no catalog filler).
+    final newArrivals = dashboard.newArrivals;
     var frequentPurchases = dashboard.frequentProducts;
     if (frequentPurchases.isEmpty) {
       frequentPurchases = _frequentFromOrders(recentOrders);
-    }
-    if (frequentPurchases.isEmpty) {
-      frequentPurchases = await _safeFrequentPurchases();
     }
 
     return HomeData(
@@ -63,6 +58,7 @@ class HomeRepositoryImpl implements HomeRepository {
       banners: dashboard.banners,
       plafondRemaining: dashboard.plafond.remaining,
       plafondMensuel: dashboard.plafond.plafondMensuel,
+      plafondSpent: dashboard.plafond.spentThisMonth,
       unreadNotifications: dashboard.unreadNotifications,
     );
   }
@@ -80,27 +76,6 @@ class HomeRepositoryImpl implements HomeRepository {
       final page = await _productsRepository.getMobileProducts(
         pageSize: 8,
         hasDiscount: true,
-      );
-      return page.items;
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  Future<List<ProductEntity>> _safeNewArrivals() async {
-    try {
-      final page = await _productsRepository.getMobileProducts(pageSize: 8);
-      return page.items;
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  Future<List<ProductEntity>> _safeFrequentPurchases() async {
-    try {
-      final page = await _productsRepository.getMobileProducts(
-        page: 2,
-        pageSize: 8,
       );
       return page.items;
     } catch (_) {
@@ -174,6 +149,7 @@ class HomeRepositoryImpl implements HomeRepository {
           status: order.status,
           amount: order.amount,
           dueamount: order.dueamount,
+          blAmount: order.blAmount ?? enriched.blAmount,
           fixedtax: order.fixedtax,
           paymentMode: order.paymentMode,
           notes: order.notes,

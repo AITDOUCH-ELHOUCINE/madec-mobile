@@ -40,6 +40,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
         status: order.status,
         amount: order.amount,
         dueamount: order.dueamount,
+        blAmount: order.blAmount,
         fixedtax: order.fixedtax,
         paymentMode: order.paymentMode,
         notes: order.notes,

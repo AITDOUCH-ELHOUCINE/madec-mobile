@@ -10,6 +10,7 @@ import 'package:my_madec/core/theme/app_theme_extension.dart';
 import 'package:my_madec/core/widgets/plafond_blocked_chip.dart';
 import 'package:my_madec/core/widgets/app_scaffold.dart';
 import 'package:my_madec/core/widgets/app_side_drawer.dart';
+import 'package:my_madec/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:my_madec/features/notifications/presentation/bloc/notifications_bloc.dart';
 
 class MainShellPage extends StatelessWidget {
@@ -37,76 +38,92 @@ class MainShellPage extends StatelessWidget {
       key: AppScaffold.shellKey,
       drawer: const AppSideDrawer(),
       body: child,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const PlafondBlockedChip(),
-          Container(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border(
-            top: BorderSide(color: colors.border),
+      bottomNavigationBar: ColoredBox(
+        color: colors.surface,
+        child: SafeArea(
+          top: false,
+          // Respect Android gesture / 3-button nav insets; keep design padding as-is.
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const PlafondBlockedChip(),
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: Border(
+                    top: BorderSide(color: colors.border),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _BottomNavItem(
+                      label: s.get('nav_home'),
+                      iconAsset: 'assets/icons/navigation-bar/home.svg',
+                      activeIconAsset:
+                          'assets/icons/navigation-bar/home-active.svg',
+                      isActive: currentIndex == 0,
+                      onTap: () {
+                        if (currentIndex != 0) context.push('/home');
+                      },
+                    ),
+                    _BottomNavItem(
+                      label: s.get('nav_categories'),
+                      iconAsset: 'assets/icons/navigation-bar/categories.svg',
+                      activeIconAsset:
+                          'assets/icons/navigation-bar/store-active.svg',
+                      isActive: currentIndex == 1,
+                      onTap: () {
+                        if (currentIndex != 1) context.push('/catalogue');
+                      },
+                    ),
+                    _BottomNavItem(
+                      label: s.get('nav_promotions'),
+                      iconAsset: 'assets/icons/navigation-bar/promotions.svg',
+                      isActive: currentIndex == 2,
+                      isPromotions: true,
+                      onTap: () {
+                        if (currentIndex != 2) context.push('/promotions');
+                      },
+                    ),
+                    _BottomNavItem(
+                      label: s.get('nav_profile'),
+                      iconAsset: 'assets/icons/navigation-bar/profile.svg',
+                      activeIconAsset:
+                          'assets/icons/navigation-bar/identity-active.svg',
+                      isActive: currentIndex == 3,
+                      badgeCount: context
+                          .watch<NotificationsBloc>()
+                          .state
+                          .unreadCount,
+                      onTap: () {
+                        if (currentIndex != 3) context.push('/profile');
+                      },
+                    ),
+                    _BottomNavItem(
+                      label: s.get('nav_cart'),
+                      iconAsset: 'assets/icons/navigation-bar/cart.svg',
+                      activeIconAsset:
+                          'assets/icons/navigation-bar/shopping-active.svg',
+                      isActive: currentIndex == 4,
+                      badgeCount:
+                          context.watch<CartBloc>().state.items.length,
+                      onTap: () {
+                        if (currentIndex != 4) context.push('/cart');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _BottomNavItem(
-              label: s.get('nav_home'),
-              iconAsset: 'assets/icons/navigation-bar/home.svg',
-              activeIconAsset: 'assets/icons/navigation-bar/home-active.svg',
-              isActive: currentIndex == 0,
-              onTap: () {
-                if (currentIndex != 0) context.push('/home');
-              },
-            ),
-            _BottomNavItem(
-              label: s.get('nav_categories'),
-              iconAsset: 'assets/icons/navigation-bar/categories.svg',
-              activeIconAsset: 'assets/icons/navigation-bar/store-active.svg',
-              isActive: currentIndex == 1,
-              onTap: () {
-                if (currentIndex != 1) context.push('/catalogue');
-              },
-            ),
-            _BottomNavItem(
-              label: s.get('nav_promotions'),
-              iconAsset: 'assets/icons/navigation-bar/promotions.svg',
-              isActive: currentIndex == 2,
-              isPromotions: true,
-              onTap: () {
-                if (currentIndex != 2) context.push('/promotions');
-              },
-            ),
-            _BottomNavItem(
-              label: s.get('nav_profile'),
-              iconAsset: 'assets/icons/navigation-bar/profile.svg',
-              activeIconAsset: 'assets/icons/navigation-bar/identity-active.svg',
-              isActive: currentIndex == 3,
-              badgeCount: context.watch<NotificationsBloc>().state.unreadCount,
-              onTap: () {
-                if (currentIndex != 3) context.push('/profile');
-              },
-            ),
-            _BottomNavItem(
-              label: s.get('nav_cart'),
-              iconAsset: 'assets/icons/navigation-bar/cart.svg',
-              activeIconAsset: 'assets/icons/navigation-bar/shopping-active.svg',
-              isActive: currentIndex == 4,
-              onTap: () {
-                if (currentIndex != 4) context.push('/cart');
-              },
-            ),
-          ],
-        ),
-          ),
-        ],
       ),
     );
   }

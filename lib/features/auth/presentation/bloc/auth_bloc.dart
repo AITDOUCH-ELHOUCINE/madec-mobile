@@ -5,6 +5,7 @@ import 'package:my_madec/core/services/cart_service.dart';
 import 'package:my_madec/features/auth/domain/entities/auth_user_entity.dart';
 import 'package:my_madec/features/auth/domain/usecases/change_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/check_auth_status_usecase.dart';
+import 'package:my_madec/features/auth/domain/usecases/confirm_reset_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:my_madec/features/auth/domain/usecases/get_plafond_usecase.dart';
@@ -20,6 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required LoginUseCase loginUseCase,
     required LogoutUseCase logoutUseCase,
     required ForgotPasswordUseCase forgotPasswordUseCase,
+    required ConfirmResetPasswordUseCase confirmResetPasswordUseCase,
     required GetCurrentUserUseCase getCurrentUserUseCase,
     required ChangePasswordUseCase changePasswordUseCase,
     required UpdateProfileUseCase updateProfileUseCase,
@@ -28,6 +30,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         _loginUseCase = loginUseCase,
         _logoutUseCase = logoutUseCase,
         _forgotPasswordUseCase = forgotPasswordUseCase,
+        _confirmResetPasswordUseCase = confirmResetPasswordUseCase,
         _getCurrentUserUseCase = getCurrentUserUseCase,
         _changePasswordUseCase = changePasswordUseCase,
         _updateProfileUseCase = updateProfileUseCase,
@@ -37,6 +40,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthLoginRequested>(_onLogin);
     on<AuthLogoutRequested>(_onLogout);
     on<AuthForgotPasswordRequested>(_onForgotPassword);
+    on<AuthConfirmResetPasswordRequested>(_onConfirmResetPassword);
+    on<AuthFeedbackCleared>(_onFeedbackCleared);
     on<AuthUserRefreshRequested>(_onUserRefresh);
     on<AuthChangePasswordRequested>(_onChangePassword);
     on<AuthUpdateProfileRequested>(_onUpdateProfile);
@@ -46,6 +51,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginUseCase _loginUseCase;
   final LogoutUseCase _logoutUseCase;
   final ForgotPasswordUseCase _forgotPasswordUseCase;
+  final ConfirmResetPasswordUseCase _confirmResetPasswordUseCase;
   final GetCurrentUserUseCase _getCurrentUserUseCase;
   final ChangePasswordUseCase _changePasswordUseCase;
   final UpdateProfileUseCase _updateProfileUseCase;
@@ -60,6 +66,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       CartService.instance.setPlafond(
         remaining: plafond.remaining,
         mensuel: plafond.plafondMensuel,
+        spent: plafond.spentThisMonth,
         overwrite: true,
       );
     } catch (_) {
@@ -176,6 +183,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  void _onFeedbackCleared(
+    AuthFeedbackCleared event,
+    Emitter<AuthState> emit,
+  ) {
+    if (state.errorMessage == null && state.infoMessage == null) return;
+    emit(state.copyWith(errorMessage: null, infoMessage: null));
+  }
+
   Future<void> _onForgotPassword(
     AuthForgotPasswordRequested event,
     Emitter<AuthState> emit,
@@ -187,6 +202,30 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         state.copyWith(
           isLoading: false,
           infoMessage: AppStrings.I.get('auth_reset_email_sent'),
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: ApiErrorMapper.fromException(e),
+      ));
+    }
+  }
+
+  Future<void> _onConfirmResetPassword(
+    AuthConfirmResetPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, infoMessage: null));
+    try {
+      await _confirmResetPasswordUseCase(
+        token: event.token,
+        newPassword: event.newPassword,
+      );
+      emit(
+        state.copyWith(
+          isLoading: false,
+          infoMessage: AppStrings.I.get('auth_reset_password_success'),
         ),
       );
     } catch (e) {

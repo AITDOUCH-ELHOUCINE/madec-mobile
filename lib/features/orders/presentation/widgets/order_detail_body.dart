@@ -225,21 +225,8 @@ class _OrderStatusCard extends StatelessWidget {
   }
 
   static String _statusTitle(AppStrings strings, String status) {
-    switch (status) {
-      case 'pending':
-      case 'validated':
-        return strings.get('order_tracking_received');
-      case 'processing':
-        return strings.get('order_status_processing');
-      case 'ready':
-        return strings.get('order_status_ready');
-      case 'delivered':
-        return strings.get('order_status_delivered');
-      case 'cancelled':
-        return strings.get('order_status_cancelled');
-      default:
-        return strings.get('order_tracking_received');
-    }
+    // Labels alignés sur le flow Assabil/ETL (pending → Traitement, etc.).
+    return strings.orderStatusLabel(status);
   }
 
   static String? _formatOrderDate(BuildContext context, DateTime? date) {
@@ -313,7 +300,28 @@ class _OrderLinesSection extends StatelessWidget {
               ],
             ),
           ),
-          ...List.generate(lines.length, (i) => _OrderLineRow(line: lines[i], index: i)),
+          if (lines.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Text(
+                strings.get('order_tracking_no_lines'),
+                style: const TextStyle(
+                  color: Color(0xFF7C7C7C),
+                  fontSize: 14,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            )
+          else
+            ...List.generate(
+              lines.length,
+              (i) => _OrderLineRow(
+                line: lines[i],
+                index: i,
+                strings: strings,
+              ),
+            ),
         ],
       ),
     );
@@ -324,15 +332,29 @@ class _OrderLineRow extends StatelessWidget {
   const _OrderLineRow({
     required this.line,
     required this.index,
+    required this.strings,
   });
 
   final OrderLineEntity line;
   final int index;
+  final AppStrings strings;
+
+  static String _fmtQty(double qty) =>
+      qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1);
 
   @override
   Widget build(BuildContext context) {
-    final quantityLabel = line.quantity > 0
-        ? 'x${line.quantity.toStringAsFixed(line.quantity == line.quantity.roundToDouble() ? 0 : 1)}'
+    final orderedLabel = line.quantity > 0
+        ? strings.get(
+            'order_tracking_qty_ordered',
+            params: {'qty': _fmtQty(line.quantity)},
+          )
+        : null;
+    final validatedLabel = line.blQuantity != null
+        ? strings.get(
+            'order_tracking_qty_validated',
+            params: {'qty': _fmtQty(line.blQuantity!)},
+          )
         : null;
 
     return Container(
@@ -387,15 +409,28 @@ class _OrderLineRow extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (quantityLabel != null) ...[
+                if (orderedLabel != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    quantityLabel,
+                    orderedLabel,
                     style: const TextStyle(
                       color: Color(0xFF7C7C7C),
                       fontSize: 14,
                       fontFamily: 'Inter',
                       fontWeight: FontWeight.w500,
+                      height: 1.29,
+                    ),
+                  ),
+                ],
+                if (validatedLabel != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    validatedLabel,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 14,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w600,
                       height: 1.29,
                     ),
                   ),
@@ -480,6 +515,33 @@ class _PaymentDetailsCard extends StatelessWidget {
               ],
             ),
           ),
+          if (order.blAmount != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    strings.get('order_tracking_bl_amount'),
+                    style: const TextStyle(
+                      color: Color(0xFF7C7C7C),
+                      fontSize: 16,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  PriceFormat.dhText(
+                    order.blAmount!,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 16,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
@@ -543,12 +605,18 @@ class _PaymentDetailsCard extends StatelessWidget {
   }
 
   static String _paymentLabel(AppStrings strings, String paymentMode) {
-    if (paymentMode == 'carte') {
-      return strings.get(
-        'order_tracking_card_ending',
-        params: {'digits': '1234'},
-      );
+    switch (paymentMode) {
+      case 'carte':
+        return strings.get(
+          'order_tracking_card_ending',
+          params: {'digits': '1234'},
+        );
+      case 'deduction_salaire':
+      case 'salaire':
+        return strings.get('payment_salary');
+      case 'especes':
+      default:
+        return strings.get('order_tracking_cash_payment');
     }
-    return strings.get('order_tracking_cash_payment');
   }
 }

@@ -52,6 +52,22 @@
 			<string>fetch</string>
 			<string>remote-notification</string>
 		</array>
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLName</key>
+				<string>ma.madec.mymadec</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>mymadec</string>
+				</array>
+			</dict>
+		</array>
+		<!-- Handled by app_links package -->
+		<key>FlutterDeepLinkingEnabled</key>
+		<false/>
 		<key>NSUserNotificationsUsageDescription</key>
 		<string>My Madec vous envoie des alertes pour vos commandes et promotions.</string>
 		<key>NSAppTransportSecurity</key>

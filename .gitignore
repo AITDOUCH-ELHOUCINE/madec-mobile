@@ -91,3 +91,13 @@ ios/Runner/GoogleService-Info.plist
 **/linux/flutter/generated_plugin_registrant.cc
 **/linux/flutter/generated_plugin_registrant.h
 **/linux/flutter/generated_plugins.cmake
+
+# Firebase Admin SDK (backend only — never ship in APK)
+*firebase-adminsdk*.json
+mymadec-*-firebase-adminsdk*.json
+
+# Root copy of google-services (canonical path is android/app/)
+google-services.json
+
+# Local APK artifacts
+*.apk

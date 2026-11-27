@@ -33,6 +33,14 @@ class PaymentModeOption {
           subtitle: s.get('payment_cash_desc'),
           icon: Icons.payments_rounded,
         );
+      case 'deduction_salaire':
+      case 'salaire':
+        return PaymentModeOption(
+          mode: 'deduction_salaire',
+          title: s.get('payment_salary'),
+          subtitle: s.get('checkout_salary_desc'),
+          icon: Icons.account_balance_wallet_rounded,
+        );
       default:
         return null;
     }

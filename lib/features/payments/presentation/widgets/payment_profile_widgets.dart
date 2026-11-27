@@ -186,12 +186,16 @@ class SavedCardTile extends StatelessWidget {
     required this.card,
     required this.onTap,
     required this.onDelete,
+    this.showDeleteButton = true,
+    this.showSelectionIndicator = false,
     super.key,
   });
 
   final SavedCardEntity card;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final bool showDeleteButton;
+  final bool showSelectionIndicator;
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +207,7 @@ class SavedCardTile extends StatelessWidget {
         height: 83,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE0F1FC) : Colors.white,
+          color: selected ? const Color(0xFFDFF1FC) : Colors.white,
           borderRadius: BorderRadius.circular(9),
           border: Border.all(
             color: selected ? const Color(0xFF00578F) : const Color(0xFFE2E2E2),
@@ -247,16 +251,26 @@ class SavedCardTile extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              onPressed: onDelete,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-              icon: const Icon(
-                Icons.delete_outline,
-                color: Color(0xFFFF0000),
-                size: 22,
+            if (showSelectionIndicator && selected)
+              Container(
+                width: 12,
+                height: 12,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF00578F),
+                  shape: BoxShape.circle,
+                ),
+              )
+            else if (showDeleteButton)
+              IconButton(
+                onPressed: onDelete,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Color(0xFFFF0000),
+                  size: 22,
+                ),
               ),
-            ),
           ],
         ),
       ),

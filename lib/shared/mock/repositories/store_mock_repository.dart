@@ -1,4 +1,5 @@
 import 'package:my_madec/features/cart/domain/entities/cart_item_entity.dart';
+import 'package:my_madec/features/categories/domain/catalog_scope.dart';
 import 'package:my_madec/features/categories/domain/entities/category_entity.dart';
 import 'package:my_madec/features/home/domain/repositories/home_repository.dart';
 import 'package:my_madec/features/orders/domain/entities/order_entity.dart';
@@ -21,7 +22,11 @@ class StoreMockRepository {
     CategoryEntity category,
     List<CategoryEntity> subcategories,
     List<ProductEntity> products,
-  })> getCategoryDetail(int id) async {
+  })> getCategoryDetail(
+    int id, {
+    CatalogScope scope = CatalogScope.root,
+    int? parentRootId,
+  }) async {
     final cats = await _dataSource.getCategories();
     final products = await _dataSource.getProducts();
     final category = cats.firstWhere(
