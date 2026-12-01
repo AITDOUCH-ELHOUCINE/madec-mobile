@@ -11,6 +11,7 @@ abstract class OrdersRepository {
     List<CartItemEntity> items, {
     String? notes,
     String? paymentMode,
+    String? idempotencyKey,
   });
   Future<OrderEntity> cancelOrder(int orderId);
 }

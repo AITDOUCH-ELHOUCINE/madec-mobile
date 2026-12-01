@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   AppConfig._();
 
-  static const String _defaultServer = 'http://mymadec.madec.ma:9843';
-  static const String _defaultMedia = 'http://mymadec.madec.ma:9843';
+  static const String _defaultServer = 'https://mymadec.madec.ma:9843';
+  static const String _defaultMedia = 'https://mymadec.madec.ma:9843';
 
   static const String serverBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -26,13 +26,14 @@ class AppConfig {
   static String resetPasswordDeepLink(String token) =>
       '$deepLinkScheme://reset-password?token=${Uri.encodeComponent(token)}';
 
-  /// SHA-256 fingerprint of the server certificate (hex, optional pinning).
-  static const String tlsPinSha256 = String.fromEnvironment(
-    'TLS_PIN_SHA256',
+  /// Optional pinning: base64 of a PEM bundle with the only CA (or self-signed)
+  /// certificates the API may chain to. Ship the current one and a backup.
+  static const String tlsPinnedCaBase64 = String.fromEnvironment(
+    'TLS_PINNED_CA_B64',
     defaultValue: '',
   );
 
-  /// Release builds reject HTTP unless explicitly allowed (transitional dev server).
+  /// Release builds reject HTTP unless explicitly allowed (never for distribution).
   static const bool allowInsecureHttp = bool.fromEnvironment(
     'ALLOW_INSECURE_HTTP',
     defaultValue: !kReleaseMode,

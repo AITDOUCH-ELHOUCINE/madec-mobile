@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_madec/core/config/app_config.dart';
 import 'package:my_madec/core/di/service_locator.dart';
 import 'package:my_madec/core/l10n/app_locale.dart';
 import 'package:my_madec/core/l10n/app_strings.dart';
@@ -47,6 +48,7 @@ import 'package:my_madec/core/services/deep_link_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppConfig.assertSecureForRelease();
   ServiceLocator.init();
   await ServiceLocator.connectivityService.ready;
   await ServiceLocator.initTheme();

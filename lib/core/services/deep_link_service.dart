@@ -58,7 +58,7 @@ class DeepLinkService {
             path == '/reset-password' ||
             path.endsWith('/reset-password'));
 
-    final isHttpsReset = (scheme == 'https' || scheme == 'http') &&
+    final isHttpsReset = scheme == 'https' &&
         host == 'mymadec.madec.ma' &&
         (path == '/reset-password' || path.startsWith('/reset-password'));
 

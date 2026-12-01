@@ -42,6 +42,7 @@ class OrdersRepositoryMockImpl implements OrdersRepository {
     List<CartItemEntity> items, {
     String? notes,
     String? paymentMode,
+    String? idempotencyKey,
   }) async {
     final order = await _mockRepository.createOrder(
       items,

@@ -72,12 +72,8 @@
 		<string>My Madec vous envoie des alertes pour vos commandes et promotions.</string>
 		<key>NSAppTransportSecurity</key>
 		<dict>
-			<!-- TRANSITOIRE : serveur de dev en HTTP sur IP brute (194.164.72.226).
-			     ATS ne permet pas de restreindre proprement une exception à une IP.
-			     TODO SÉCURITÉ : dès qu'un nom de domaine + certificat SSL sont en place,
-			     remplacer par NSAllowsArbitraryLoads=false + NSExceptionDomains scopé,
-			     ou supprimer entièrement ce bloc pour du HTTPS strict. -->
-			<key>NSAllowsArbitraryLoads</key>
+			<!-- HTTPS only; plain HTTP is limited to the local network (development). -->
+			<key>NSAllowsLocalNetworking</key>
 			<true/>
 		</dict>
 	</dict>

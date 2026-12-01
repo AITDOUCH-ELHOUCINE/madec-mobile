@@ -45,9 +45,13 @@ class OrdersRemoteDataSource {
     required List<Map<String, dynamic>> lines,
     String? notes,
     String? paymentMode,
+    String? idempotencyKey,
   }) async {
     final response = await _dio.post(
       ApiEndpoints.orders,
+      options: idempotencyKey == null
+          ? null
+          : Options(headers: {'Idempotency-Key': idempotencyKey}),
       data: {
         'lines': lines,
         if (notes != null) 'notes': notes,

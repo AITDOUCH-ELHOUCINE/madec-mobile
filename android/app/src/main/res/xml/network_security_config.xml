@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Default: HTTPS only. Cleartext limited to known dev server IP. -->
+    <!-- HTTPS only. Debug builds override this file in src/debug. -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">194.164.72.226</domain>
-    </domain-config>
 </network-security-config>

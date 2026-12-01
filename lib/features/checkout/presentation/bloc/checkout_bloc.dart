@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:my_madec/core/config/app_config.dart';
@@ -32,6 +35,22 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   final CartRepository _cartRepository;
   final PaymentRemoteDataSource? _paymentRemoteDataSource;
   final GetPlafondUseCase? _getPlafondUseCase;
+
+  String? _idempotencyKey;
+  String? _idempotencySignature;
+
+  /// Same cart, notes and payment mode → same key, so a retry cannot duplicate.
+  String _keyFor(String signature) {
+    if (_idempotencyKey == null || _idempotencySignature != signature) {
+      final random = Random.secure();
+      _idempotencyKey = List.generate(
+        16,
+        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+      ).join();
+      _idempotencySignature = signature;
+    }
+    return _idempotencyKey!;
+  }
 
   Future<void> _refreshPlafond() async {
     final useCase = _getPlafondUseCase;
@@ -118,6 +137,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     CheckoutSubmitRequested event,
     Emitter<CheckoutState> emit,
   ) async {
+    if (state.isSubmitting) return; // double tap
     if (_cartRepository.items.isEmpty) {
       emit(state.copyWith(errorMessage: AppStrings.I.get('error_cart_empty')));
       return;
@@ -152,17 +172,25 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
 
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
+    final signature = jsonEncode([
+      _cartRepository.items.map((e) => e.toOrderLineJson()).toList(),
+      event.notes,
+      paymentMode,
+    ]);
     try {
       final orders = await _ordersRepository.createOrder(
         _cartRepository.items,
         notes: event.notes,
         paymentMode: paymentMode,
+        idempotencyKey: _keyFor(signature),
       );
+      _idempotencyKey = null;
       _cartRepository.clear();
       emit(state.copyWith(isSubmitting: false, completedOrders: orders));
     } catch (e) {
       final recovered = await _recoverOrderAfterServerError(e);
       if (recovered != null) {
+        _idempotencyKey = null;
         _cartRepository.clear();
         emit(state.copyWith(isSubmitting: false, completedOrders: recovered));
         return;

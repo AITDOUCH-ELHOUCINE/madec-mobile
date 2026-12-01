@@ -28,11 +28,13 @@ class OrdersRepositoryImpl implements OrdersRepository {
     List<CartItemEntity> items, {
     String? notes,
     String? paymentMode,
+    String? idempotencyKey,
   }) =>
       _remote.createOrder(
         lines: items.map((e) => e.toOrderLineJson()).toList(),
         notes: notes,
         paymentMode: paymentMode,
+        idempotencyKey: idempotencyKey,
       );
 
   @override
