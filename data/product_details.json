@@ -1,0 +1,274 @@
+[
+  {
+    "id": 1,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:25520",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 2,
+    "name": "Details SAVON 2",
+    "detailType": "SAVON 2",
+    "figmaNodeId": "278:25576",
+    "width": "414",
+    "height": "816"
+  },
+  {
+    "id": 3,
+    "name": "Details LINGETTE",
+    "detailType": "LINGETTE",
+    "figmaNodeId": "278:25634",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 4,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:25692",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 5,
+    "name": "Details COUCHE",
+    "detailType": "COUCHE",
+    "figmaNodeId": "278:25750",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 6,
+    "name": "Details CREMERIE",
+    "detailType": "CREMERIE",
+    "figmaNodeId": "278:25805",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 7,
+    "name": "Details CREMERIE",
+    "detailType": "CREMERIE",
+    "figmaNodeId": "278:25863",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 8,
+    "name": "Details CREMERIE",
+    "detailType": "CREMERIE",
+    "figmaNodeId": "278:25924",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 9,
+    "name": "Details CREMERIE",
+    "detailType": "CREMERIE",
+    "figmaNodeId": "278:25982",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 10,
+    "name": "Details CREMERIE",
+    "detailType": "CREMERIE",
+    "figmaNodeId": "278:26043",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 11,
+    "name": "Details CREMERIE",
+    "detailType": "CREMERIE",
+    "figmaNodeId": "278:26101",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 12,
+    "name": "Details fromagerie",
+    "detailType": "fromagerie",
+    "figmaNodeId": "278:26165",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 13,
+    "name": "Details LINGETTE BEBE",
+    "detailType": "LINGETTE BEBE",
+    "figmaNodeId": "278:26223",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 14,
+    "name": "Details LLIQUIDE",
+    "detailType": "LLIQUIDE",
+    "figmaNodeId": "278:26278",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 15,
+    "name": "Details LPOUDRE",
+    "detailType": "LPOUDRE",
+    "figmaNodeId": "278:26338",
+    "width": "414",
+    "height": "876.474609375"
+  },
+  {
+    "id": 16,
+    "name": "Details ADSCNT",
+    "detailType": "ADSCNT",
+    "figmaNodeId": "278:26407",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 17,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:26467",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 18,
+    "name": "Details SAVON",
+    "detailType": "SAVON",
+    "figmaNodeId": "278:26525",
+    "width": "414",
+    "height": "816"
+  },
+  {
+    "id": 19,
+    "name": "Details GEL DOUCHE",
+    "detailType": "GEL DOUCHE",
+    "figmaNodeId": "278:26585",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 20,
+    "name": "Details Mayonnaise",
+    "detailType": "Mayonnaise",
+    "figmaNodeId": "278:26643",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 21,
+    "name": "Details Ketchup",
+    "detailType": "Ketchup",
+    "figmaNodeId": "278:26707",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 22,
+    "name": "Details Moutarde",
+    "detailType": "Moutarde",
+    "figmaNodeId": "278:26765",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 23,
+    "name": "Details Sauces snacks",
+    "detailType": "Sauces snacks",
+    "figmaNodeId": "278:26829",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 24,
+    "name": "Details Autres sauces",
+    "detailType": "Autres sauces",
+    "figmaNodeId": "278:26884",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 25,
+    "name": "Details Sauces piquantes",
+    "detailType": "Sauces piquantes",
+    "figmaNodeId": "278:26939",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 26,
+    "name": "Details Sauces pizza",
+    "detailType": "Sauces pizza",
+    "figmaNodeId": "278:26997",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 27,
+    "name": "Details Vinaigre et vinaigrette",
+    "detailType": "Vinaigre et vinaigrette",
+    "figmaNodeId": "278:27061",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 28,
+    "name": "Details Olives et cornichons",
+    "detailType": "Olives et cornichons",
+    "figmaNodeId": "278:27119",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 29,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:27177",
+    "width": "414",
+    "height": "506"
+  },
+  {
+    "id": 30,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:27223",
+    "width": "414",
+    "height": "506"
+  },
+  {
+    "id": 31,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:43729",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 32,
+    "name": "Details GRETA",
+    "detailType": "GRETA",
+    "figmaNodeId": "278:43785",
+    "width": "414",
+    "height": "792"
+  },
+  {
+    "id": 33,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:43843",
+    "width": "414",
+    "height": "506"
+  },
+  {
+    "id": 34,
+    "name": "Details",
+    "detailType": "",
+    "figmaNodeId": "278:43894",
+    "width": "414",
+    "height": "506"
+  }
+]

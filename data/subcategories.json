@@ -1,0 +1,488 @@
+[
+  {
+    "id": 1,
+    "name": "Sauces et condiments",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:7805"
+  },
+  {
+    "id": 2,
+    "name": "Préparation culinaire",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:9029"
+  },
+  {
+    "id": 3,
+    "name": "Conserves",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:9434"
+  },
+  {
+    "id": 4,
+    "name": "Aides à la pâtisserie et préparations",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:10222"
+  },
+  {
+    "id": 5,
+    "name": "Desserts",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:10647"
+  },
+  {
+    "id": 6,
+    "name": "Flan",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:11047"
+  },
+  {
+    "id": 7,
+    "name": "Mousses",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:11706"
+  },
+  {
+    "id": 8,
+    "name": "Glasses",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:12047"
+  },
+  {
+    "id": 9,
+    "name": "Gelées",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:12328"
+  },
+  {
+    "id": 10,
+    "name": "Raib",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:12583"
+  },
+  {
+    "id": 11,
+    "name": "Mayonnaise",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:12782"
+  },
+  {
+    "id": 12,
+    "name": "Préparations soupes",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:13425"
+  },
+  {
+    "id": 13,
+    "name": "Conserves de poisson",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:13874"
+  },
+  {
+    "id": 14,
+    "name": "Epices en flacon",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:14236"
+  },
+  {
+    "id": 15,
+    "name": "Préparations sauces",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:14809"
+  },
+  {
+    "id": 16,
+    "name": "Epices en sachet",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:15148"
+  },
+  {
+    "id": 17,
+    "name": "Bouillons",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:15551"
+  },
+  {
+    "id": 18,
+    "name": "Sel",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:16223"
+  },
+  {
+    "id": 19,
+    "name": "Levure",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:16421"
+  },
+  {
+    "id": 20,
+    "name": "Farine de maïs",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:16620"
+  },
+  {
+    "id": 21,
+    "name": "Préparations pâtissières",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:16819"
+  },
+  {
+    "id": 22,
+    "name": "Sucre vanilliné",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:17063"
+  },
+  {
+    "id": 23,
+    "name": "Poudre de cacao",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:17669"
+  },
+  {
+    "id": 24,
+    "name": "Colorants",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:17868"
+  },
+  {
+    "id": 25,
+    "name": "Sauces snacks",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:18086"
+  },
+  {
+    "id": 26,
+    "name": "Sauces piquantes",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:18689"
+  },
+  {
+    "id": 27,
+    "name": "Vinaigre et vinaigrette",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:19091"
+  },
+  {
+    "id": 28,
+    "name": "Ketchup",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:19513"
+  },
+  {
+    "id": 29,
+    "name": "Sauces asiatiques",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:19852"
+  },
+  {
+    "id": 30,
+    "name": "Autres sauces",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:20186"
+  },
+  {
+    "id": 31,
+    "name": "Olives et cornichons",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:20505"
+  },
+  {
+    "id": 32,
+    "name": "Sauces pizza",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:20824"
+  },
+  {
+    "id": 33,
+    "name": "Purée et coulis de tomate",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:21082"
+  },
+  {
+    "id": 34,
+    "name": "Jus de citron",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:21350"
+  },
+  {
+    "id": 35,
+    "name": "Moutarde",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:21594"
+  },
+  {
+    "id": 36,
+    "name": "Eau de Javel",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:21999"
+  },
+  {
+    "id": 37,
+    "name": "Lessive poudre",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:22288"
+  },
+  {
+    "id": 38,
+    "name": "Adoucissant",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:22557"
+  },
+  {
+    "id": 39,
+    "name": "Lessive liquide",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:22824"
+  },
+  {
+    "id": 40,
+    "name": "Nettoyants sol",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:23091"
+  },
+  {
+    "id": 41,
+    "name": "Nettoyants vitres",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:23530"
+  },
+  {
+    "id": 42,
+    "name": "Nettoyants cuisine",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:23739"
+  },
+  {
+    "id": 43,
+    "name": "Salle de bain & WC",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:24008"
+  },
+  {
+    "id": 44,
+    "name": "Lingettes",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:24200"
+  },
+  {
+    "id": 45,
+    "name": "Savon",
+    "parentCategory": "Hygiène & Beauté",
+    "figmaNodeId": "278:24454"
+  },
+  {
+    "id": 46,
+    "name": "Gel douche",
+    "parentCategory": "Hygiène & Beauté",
+    "figmaNodeId": "278:25152"
+  },
+  {
+    "id": 47,
+    "name": "Produits nettoyants",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:29309"
+  },
+  {
+    "id": 48,
+    "name": "Lessives et soins du linge",
+    "parentCategory": "Entretien & Nettoyage",
+    "figmaNodeId": "278:29687"
+  },
+  {
+    "id": 49,
+    "name": "Couches bébés",
+    "parentCategory": "Monde du bébé",
+    "figmaNodeId": "278:31332"
+  },
+  {
+    "id": 50,
+    "name": "Crèmes fraîches",
+    "parentCategory": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:31624"
+  },
+  {
+    "id": 51,
+    "name": "Pain",
+    "parentCategory": "Boulangerie",
+    "figmaNodeId": "278:31817"
+  },
+  {
+    "id": 52,
+    "name": "Confitures et miels",
+    "parentCategory": "Petit déjeuner",
+    "figmaNodeId": "278:32028"
+  },
+  {
+    "id": 53,
+    "name": "Boissons chaudes",
+    "parentCategory": "Petit déjeuner",
+    "figmaNodeId": "278:32286"
+  },
+  {
+    "id": 54,
+    "name": "Chocolat en poudre",
+    "parentCategory": "Petit déjeuner",
+    "figmaNodeId": "278:32502"
+  },
+  {
+    "id": 55,
+    "name": "Crémerie",
+    "parentCategory": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:32739"
+  },
+  {
+    "id": 56,
+    "name": "Fromagerie",
+    "parentCategory": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:32932"
+  },
+  {
+    "id": 57,
+    "name": "Pâtes et dérivés",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:33125"
+  },
+  {
+    "id": 58,
+    "name": "Pain tacos",
+    "parentCategory": "Boulangerie",
+    "figmaNodeId": "278:33356"
+  },
+  {
+    "id": 59,
+    "name": "Miel",
+    "parentCategory": "Petit déjeuner",
+    "figmaNodeId": "278:33605"
+  },
+  {
+    "id": 60,
+    "name": "Confiture",
+    "parentCategory": "Petit déjeuner",
+    "figmaNodeId": "278:33818"
+  },
+  {
+    "id": 61,
+    "name": "Pâte feuilletée",
+    "parentCategory": "Boulangerie",
+    "figmaNodeId": "278:34259"
+  },
+  {
+    "id": 62,
+    "name": "Feuilles de pastilla",
+    "parentCategory": "Boulangerie",
+    "figmaNodeId": "278:34458"
+  },
+  {
+    "id": 63,
+    "name": "Fromage portions",
+    "parentCategory": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:34657"
+  },
+  {
+    "id": 64,
+    "name": "Biscuiterie",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:40338"
+  },
+  {
+    "id": 65,
+    "name": "Confiserie",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:40660"
+  },
+  {
+    "id": 66,
+    "name": "Chocolats",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:41020"
+  },
+  {
+    "id": 67,
+    "name": "Barres chocolatées",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:41223"
+  },
+  {
+    "id": 68,
+    "name": "Tablettes de chocolat",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:41604"
+  },
+  {
+    "id": 69,
+    "name": "Snacks",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:42031"
+  },
+  {
+    "id": 70,
+    "name": "Biscuits",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:42199"
+  },
+  {
+    "id": 71,
+    "name": "Biscuits salés",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:42603"
+  },
+  {
+    "id": 72,
+    "name": "Biscuits Amada",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:42771"
+  },
+  {
+    "id": 73,
+    "name": "Genoise",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:43037"
+  },
+  {
+    "id": 74,
+    "name": "Biscuits Ozmo",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:43299"
+  },
+  {
+    "id": 75,
+    "name": "Biscuits Nooco",
+    "parentCategory": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:43523"
+  },
+  {
+    "id": 76,
+    "name": "Sels, épices et bouillons",
+    "parentCategory": "Epicerie",
+    "figmaNodeId": "278:28640"
+  },
+  {
+    "id": 77,
+    "name": "Soins capillaires",
+    "parentCategory": "Hygiène & Beauté",
+    "figmaNodeId": "278:29016"
+  },
+  {
+    "id": 78,
+    "name": "Hygiène et soins pour hommes",
+    "parentCategory": "Hygiène & Beauté",
+    "figmaNodeId": "278:29018"
+  },
+  {
+    "id": 79,
+    "name": "Papiers",
+    "parentCategory": "Hygiène & Beauté",
+    "figmaNodeId": "278:29020"
+  },
+  {
+    "id": 80,
+    "name": "Soins du corps",
+    "parentCategory": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:30436"
+  },
+  {
+    "id": 81,
+    "name": "Céréales",
+    "parentCategory": "Petit déjeuner",
+    "figmaNodeId": "278:31020"
+  }
+]

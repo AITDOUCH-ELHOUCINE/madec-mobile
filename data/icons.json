@@ -1,0 +1,128 @@
+[
+  {
+    "id": 1,
+    "name": "material-icon / menu",
+    "figmaNodeId": "278:7781",
+    "type": "frame"
+  },
+  {
+    "id": 2,
+    "name": "shopping-cart-01",
+    "figmaNodeId": "278:7790",
+    "type": "frame"
+  },
+  {
+    "id": 3,
+    "name": "material-icon / notifications_none",
+    "figmaNodeId": "278:7799",
+    "type": "frame"
+  },
+  {
+    "id": 4,
+    "name": "album-not-found-01",
+    "figmaNodeId": "278:8122",
+    "type": "frame"
+  },
+  {
+    "id": 5,
+    "name": "checkmark-square-01",
+    "figmaNodeId": "278:27209",
+    "type": "frame"
+  },
+  {
+    "id": 6,
+    "name": "Icones-49",
+    "figmaNodeId": "278:27290",
+    "type": "frame"
+  },
+  {
+    "id": 7,
+    "name": "calendar-03",
+    "figmaNodeId": "278:35108",
+    "type": "frame"
+  },
+  {
+    "id": 8,
+    "name": "clippath-3",
+    "figmaNodeId": "278:37398",
+    "type": "frame"
+  },
+  {
+    "id": 9,
+    "name": "clippath-4",
+    "figmaNodeId": "278:37402",
+    "type": "frame"
+  },
+  {
+    "id": 10,
+    "name": "user-circle-02",
+    "figmaNodeId": "278:37869",
+    "type": "frame"
+  },
+  {
+    "id": 11,
+    "name": "phone-check",
+    "figmaNodeId": "278:37879",
+    "type": "frame"
+  },
+  {
+    "id": 12,
+    "name": "delete-01",
+    "figmaNodeId": "278:38094",
+    "type": "frame"
+  },
+  {
+    "id": 13,
+    "name": "identity-card",
+    "figmaNodeId": "278:38427",
+    "type": "frame"
+  },
+  {
+    "id": 14,
+    "name": "transaction-history",
+    "figmaNodeId": "278:38438",
+    "type": "frame"
+  },
+  {
+    "id": 15,
+    "name": "credit-card-pos",
+    "figmaNodeId": "278:38449",
+    "type": "frame"
+  },
+  {
+    "id": 16,
+    "name": "logout-circle-01",
+    "figmaNodeId": "278:38459",
+    "type": "frame"
+  },
+  {
+    "id": 17,
+    "name": "radio_button_checked",
+    "figmaNodeId": "278:38850",
+    "type": "frame"
+  },
+  {
+    "id": 18,
+    "name": "radio_button_unchecked",
+    "figmaNodeId": "278:38887",
+    "type": "frame"
+  },
+  {
+    "id": 19,
+    "name": "credit-card-validation",
+    "figmaNodeId": "278:39398",
+    "type": "frame"
+  },
+  {
+    "id": 20,
+    "name": "alert-02",
+    "figmaNodeId": "278:39940",
+    "type": "frame"
+  },
+  {
+    "id": 21,
+    "name": "shopping-basket-01",
+    "figmaNodeId": "284:4560",
+    "type": "frame"
+  }
+]

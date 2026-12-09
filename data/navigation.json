@@ -1,0 +1,115 @@
+[
+  {
+    "id": 1,
+    "name": "NavBar",
+    "figmaNodeId": "278:40055",
+    "items": []
+  },
+  {
+    "id": 2,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Sauces et condiments",
+    "figmaNodeId": "278:8899",
+    "items": [
+      "Tous les produits",
+      "Sauces et condiments",
+      "Sels, épices et bouillons",
+      "Conserves",
+      "Desserts",
+      "Préparation culinaire",
+      "Aides à la pâtisserie et préparations"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Eau de Javel",
+    "figmaNodeId": "278:22280",
+    "items": [
+      "Hygiène et soins pour hommes",
+      "Soins du corps",
+      "Hygiène et soins pour hommes"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Lessive poudre",
+    "figmaNodeId": "278:22549",
+    "items": [
+      "Hygiène et soins pour hommes",
+      "Produits nettoyants",
+      "Lessives et soins du linge"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Lingettes",
+    "figmaNodeId": "278:24415",
+    "items": [
+      "Hygiène et soins pour hommes",
+      "Soins du corps",
+      "Hygiène et soins pour hommes",
+      "Papiers"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Hygiène & Beauté",
+    "figmaNodeId": "278:29012",
+    "items": [
+      "Tous les produits",
+      "Soins capillaires",
+      "Hygiène et soins pour hommes",
+      "Papiers"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Entretien & Nettoyage",
+    "figmaNodeId": "278:29271",
+    "items": [
+      "Tous les produits",
+      "Produits nettoyants",
+      "Hygiène et soins pour hommes"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:30434",
+    "items": [
+      "Soins du corps",
+      "Tous les produits",
+      "Hygiène et soins pour hommes"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Petit déjeuner",
+    "figmaNodeId": "278:31014",
+    "items": [
+      "Soins du corps",
+      "Confitures et miels",
+      "Céréales",
+      "Boissons chaudes"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Navigation / Top Tabs Bar",
+    "parentFrame": "Biscuiterie",
+    "figmaNodeId": "278:40621",
+    "items": [
+      "Tous les produits",
+      "Biscuiterie",
+      "Snacks",
+      "Confiserie"
+    ]
+  }
+]

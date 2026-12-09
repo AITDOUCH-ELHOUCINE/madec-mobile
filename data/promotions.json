@@ -1,0 +1,388 @@
+{
+  "pricing": {
+    "standardPrice": "50,65 DH",
+    "oldPrice": "68,59 DH",
+    "discount": "-2,06 DH",
+    "discountPercentage": "-3%",
+    "orderTotal": "153,53 DH",
+    "cartTotal": "85,65 DH",
+    "recapTotal": "126,6 DH",
+    "plafondExample": "150 DH / 1500 DH"
+  },
+  "homePromotions": [
+    {
+      "id": 1,
+      "name": "AMADA MOOD",
+      "brand": "Amada",
+      "contenance": "135 g",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH",
+      "discount": "-2,06 DH",
+      "discountBadge": "-2,06 DH",
+      "section": "Promotions (Accueil)",
+      "figmaNodeId": "278:35149"
+    },
+    {
+      "id": 2,
+      "name": "AMADA MOOD CARAMEL MACCHIATO",
+      "brand": "Amada",
+      "contenance": "135 g",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH",
+      "discount": "-2,06 DH",
+      "discountBadge": "-2,06 DH",
+      "section": "Promotions (Accueil)",
+      "figmaNodeId": "278:35169"
+    }
+  ],
+  "homeNouveautes": [
+    {
+      "id": 3,
+      "name": "OZMO BURGER 3 HANGER 24PCS",
+      "brand": "Ozmo",
+      "contenance": "40 g",
+      "price": "50,65 DH",
+      "badge": "Nouveau",
+      "section": "Nouveautés (Accueil)",
+      "figmaNodeId": "278:35198"
+    },
+    {
+      "id": 4,
+      "name": "AMADA PIA RASPBERRY 100G",
+      "brand": "Amada",
+      "contenance": "100 g",
+      "price": "50,65 DH",
+      "badge": "Nouveau",
+      "section": "Nouveautés (Accueil)",
+      "figmaNodeId": "278:35218"
+    }
+  ],
+  "homeAchatsFrequents": [
+    {
+      "id": 5,
+      "name": "GRETA OLIVE & OREGANO 30G",
+      "brand": "Greta",
+      "contenance": "30 g",
+      "price": "50,65 DH",
+      "section": "Achats fréquents (Accueil)",
+      "figmaNodeId": "278:35243"
+    },
+    {
+      "id": 6,
+      "name": "NOOCO CHOC0 LAIT 95G*10U",
+      "brand": "Nooco",
+      "contenance": "95 g",
+      "price": "50,65 DH",
+      "section": "Achats fréquents (Accueil)",
+      "figmaNodeId": "278:35261"
+    }
+  ],
+  "productDetails": [
+    {
+      "figmaNodeId": "278:25520",
+      "frameName": "Details",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25576",
+      "frameName": "Details SAVON 2",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "816"
+    },
+    {
+      "figmaNodeId": "278:25634",
+      "frameName": "Details LINGETTE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25692",
+      "frameName": "Details",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25750",
+      "frameName": "Details COUCHE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25805",
+      "frameName": "Details CREMERIE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25863",
+      "frameName": "Details CREMERIE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25924",
+      "frameName": "Details CREMERIE",
+      "productName": "MIEL EN VERRE AL NIEMA",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:25982",
+      "frameName": "Details CREMERIE",
+      "productName": "MIEL EN VERRE AL NIEMA",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26043",
+      "frameName": "Details CREMERIE",
+      "productName": "MIEL EN VERRE AL NIEMA",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26101",
+      "frameName": "Details CREMERIE",
+      "productName": "MIEL EN VERRE AL NIEMA",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26165",
+      "frameName": "Details fromagerie",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26223",
+      "frameName": "Details LINGETTE BEBE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26278",
+      "frameName": "Details LLIQUIDE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26338",
+      "frameName": "Details LPOUDRE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "876.474609375"
+    },
+    {
+      "figmaNodeId": "278:26407",
+      "frameName": "Details ADSCNT",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26467",
+      "frameName": "Details",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26525",
+      "frameName": "Details SAVON",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "816"
+    },
+    {
+      "figmaNodeId": "278:26585",
+      "frameName": "Details GEL DOUCHE",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26643",
+      "frameName": "Details Mayonnaise",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26707",
+      "frameName": "Details Ketchup",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26765",
+      "frameName": "Details Moutarde",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26829",
+      "frameName": "Details Sauces snacks",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26884",
+      "frameName": "Details Autres sauces",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26939",
+      "frameName": "Details Sauces piquantes",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:26997",
+      "frameName": "Details Sauces pizza",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:27061",
+      "frameName": "Details Vinaigre et vinaigrette",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:27119",
+      "frameName": "Details Olives et cornichons",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:27177",
+      "frameName": "Details",
+      "productName": "Text",
+      "price": "75,95 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "506"
+    },
+    {
+      "figmaNodeId": "278:27223",
+      "frameName": "Details",
+      "productName": "Text",
+      "price": "75,95 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "506"
+    },
+    {
+      "figmaNodeId": "278:43729",
+      "frameName": "Details",
+      "productName": "AMADA MOOD",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:43785",
+      "frameName": "Details GRETA",
+      "productName": "GRETA OLIVE &amp; OREGANO",
+      "price": "50,65 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "792"
+    },
+    {
+      "figmaNodeId": "278:43843",
+      "frameName": "Details",
+      "productName": "Text",
+      "price": "75,95 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "506"
+    },
+    {
+      "figmaNodeId": "278:43894",
+      "frameName": "Details",
+      "productName": "Text",
+      "price": "75,95 DH",
+      "oldPrice": "68,59 DH (-2,06 DH)",
+      "contenance": null,
+      "height": "506"
+    }
+  ]
+}

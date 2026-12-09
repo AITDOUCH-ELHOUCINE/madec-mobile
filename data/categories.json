@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Epicerie",
+    "figmaNodeId": "278:28187"
+  },
+  {
+    "id": 2,
+    "name": "Hygiène & Beauté",
+    "figmaNodeId": "278:28764"
+  },
+  {
+    "id": 3,
+    "name": "Entretien & Nettoyage",
+    "figmaNodeId": "278:29051"
+  },
+  {
+    "id": 4,
+    "name": "Monde du bébé",
+    "figmaNodeId": "278:29993"
+  },
+  {
+    "id": 5,
+    "name": "Fromagerie & Crémerie",
+    "figmaNodeId": "278:30223"
+  },
+  {
+    "id": 6,
+    "name": "Boulangerie",
+    "figmaNodeId": "278:30442"
+  },
+  {
+    "id": 7,
+    "name": "Petit déjeuner",
+    "figmaNodeId": "278:30709"
+  },
+  {
+    "id": 8,
+    "name": "Soins du corps",
+    "figmaNodeId": "278:31024"
+  },
+  {
+    "id": 9,
+    "name": "Biscuiterie, Confiserie & Snacks",
+    "figmaNodeId": "278:43950"
+  }
+]
