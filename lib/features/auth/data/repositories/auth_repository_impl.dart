@@ -1,5 +1,4 @@
 import 'package:my_madec/core/security/jwt_manager.dart';
-import 'package:my_madec/core/security/saved_credentials_service.dart';
 import 'package:my_madec/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:my_madec/features/auth/domain/entities/auth_user_entity.dart';
 import 'package:my_madec/features/auth/domain/repositories/auth_repository.dart';
@@ -9,14 +8,11 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required AuthRemoteDataSource remote,
     required JwtManager jwtManager,
-    SavedCredentialsService? savedCredentials,
   })  : _remote = remote,
-        _jwtManager = jwtManager,
-        _savedCredentials = savedCredentials;
+        _jwtManager = jwtManager;
 
   final AuthRemoteDataSource _remote;
   final JwtManager _jwtManager;
-  final SavedCredentialsService? _savedCredentials;
   AuthUserEntity? _cachedUser;
 
   @override
@@ -98,9 +94,11 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async {
     try {
       await _remote.logout();
+    } catch (_) {
+      // Offline or expired session: the local logout must still happen.
     } finally {
       await _jwtManager.clearTokens();
-      await _savedCredentials?.clear();
+      // The remembered login stays: it belongs to "Se souvenir de moi".
       _cachedUser = null;
     }
   }

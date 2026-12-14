@@ -28,5 +28,6 @@ MockProduct toMockProduct(ProductEntity entity) {
     image: image,
     discountRate: entity.discountRate,
     basePrice: entity.basePrice,
+    description: entity.description,
   );
 }

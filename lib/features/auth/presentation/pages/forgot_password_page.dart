@@ -18,9 +18,20 @@ class ForgotPasswordPage extends StatefulWidget {
 
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _emailCtrl = TextEditingController();
+  late final AuthBloc _authBloc;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  @override
+  void initState() {
+    super.initState();
+    // Don't show a login error here, nor leave ours on the login screen.
+    _authBloc = context.read<AuthBloc>()..add(const AuthFeedbackCleared());
+  }
 
   @override
   void dispose() {
+    if (!_authBloc.isClosed) _authBloc.add(const AuthFeedbackCleared());
     _emailCtrl.dispose();
     super.dispose();
   }
@@ -133,10 +144,19 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               onPressed: state.isLoading
                                   ? null
                                   : () {
+                                      final email = _emailCtrl.text.trim();
+                                      if (!_emailPattern.hasMatch(email)) {
+                                        ScaffoldMessenger.of(context)
+                                          ..clearSnackBars()
+                                          ..showSnackBar(SnackBar(
+                                            content: Text(s.get(email.isEmpty
+                                                ? 'auth_enter_email'
+                                                : 'auth_invalid_email')),
+                                          ));
+                                        return;
+                                      }
                                       context.read<AuthBloc>().add(
-                                            AuthForgotPasswordRequested(
-                                              _emailCtrl.text.trim(),
-                                            ),
+                                            AuthForgotPasswordRequested(email),
                                           );
                                     },
                               style: ElevatedButton.styleFrom(

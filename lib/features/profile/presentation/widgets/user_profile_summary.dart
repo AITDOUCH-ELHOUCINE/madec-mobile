@@ -105,7 +105,7 @@ class UserProfileSummary extends StatelessWidget {
     if (user.plafondMensuel != null) {
       addRow(
         context.s.get('plafond_monthly'),
-        PriceFormat.dh(user.plafondMensuel!, decimals: 0),
+        PriceFormat.dh(user.plafondMensuel!),
       );
     }
 

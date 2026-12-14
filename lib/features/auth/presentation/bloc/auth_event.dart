@@ -16,7 +16,12 @@ class AuthLoginRequested extends AuthEvent {
   List<Object?> get props => [matricule, password];
 }
 
-class AuthLogoutRequested extends AuthEvent {}
+class AuthLogoutRequested extends AuthEvent {
+  AuthLogoutRequested({this.onDone});
+
+  /// Called once the tokens are gone, so navigation sees a logged-out session.
+  final void Function()? onDone;
+}
 
 class AuthForgotPasswordRequested extends AuthEvent {
   const AuthForgotPasswordRequested(this.email);

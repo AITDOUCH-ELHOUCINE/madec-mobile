@@ -25,7 +25,10 @@ class RefreshTokenInterceptor extends Interceptor {
         path.contains('/auth/refresh') ||
         path.contains('/auth/reset-password');
 
-    if (err.response?.statusCode != 401 || isAuthRoute) {
+    // A request is replayed once only: a second 401 is its real answer.
+    if (err.response?.statusCode != 401 ||
+        isAuthRoute ||
+        err.requestOptions.extra['retried'] == true) {
       return handler.next(err);
     }
 
@@ -38,8 +41,12 @@ class RefreshTokenInterceptor extends Interceptor {
 
       final req = err.requestOptions;
       req.headers['Authorization'] = 'Bearer $access';
+      req.extra['retried'] = true;
       final cloned = await _dio.fetch(req);
       return handler.resolve(cloned);
+    } on DioException catch (retryError) {
+      // The new token works or not, the session itself was refreshed.
+      return handler.next(retryError);
     } catch (_) {
       await _jwtManager.clearTokens();
       return handler.next(err);

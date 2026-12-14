@@ -14,6 +14,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   })  : _getPlafondUseCase = getPlafondUseCase,
         super(const HomeState()) {
     on<HomeLoadRequested>(_onLoad);
+    on<HomeCleared>((event, emit) => emit(const HomeState()));
   }
 
   final HomeRepository _repository;

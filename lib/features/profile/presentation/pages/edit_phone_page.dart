@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_madec/core/l10n/l10n_extensions.dart';
+import 'package:my_madec/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:my_madec/features/auth/presentation/bloc/auth_event.dart';
 import 'package:my_madec/features/profile/presentation/widgets/phone_confirmation_widgets.dart';
 
-/// Figma Telephone — saisie du numéro + choix WhatsApp / SMS (statique).
+/// Saisie et enregistrement du numéro (aucun envoi SMS / WhatsApp).
 class EditPhonePage extends StatefulWidget {
   const EditPhonePage({super.key});
 
@@ -12,6 +16,7 @@ class EditPhonePage extends StatefulWidget {
 
 class _EditPhonePageState extends State<EditPhonePage> {
   final _phoneController = TextEditingController();
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -27,10 +32,24 @@ class _EditPhonePageState extends State<EditPhonePage> {
     }
   }
 
-  void _continueFlow() {
-    final phone = _phoneController.text.trim();
-    if (phone.isEmpty) return;
-    context.push('/profile/verify-phone', extra: phone);
+  Future<void> _save() async {
+    if (_saving) return;
+    final phone = validatedPhone(context, _phoneController.text);
+    if (phone == null) return;
+    final authBloc = context.read<AuthBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    final savedMessage = context.s.get('phone_saved');
+    setState(() => _saving = true);
+    final done = authBloc.stream.firstWhere((s) => !s.isLoading);
+    authBloc.add(AuthUpdateProfileRequested(phone: phone));
+    final result = await done;
+    if (!mounted) return;
+    setState(() => _saving = false);
+    final error = result.errorMessage;
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(error ?? savedMessage)));
+    if (error == null) _goBack();
   }
 
   @override
@@ -42,7 +61,7 @@ class _EditPhonePageState extends State<EditPhonePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PhoneConfirmationAppBar(
-              title: 'Numéro de téléphone',
+              title: context.s.get('profile_edit_phone_title'),
               onBack: _goBack,
             ),
             Expanded(
@@ -51,9 +70,9 @@ class _EditPhonePageState extends State<EditPhonePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Saisissez votre numéro\nde téléphone',
-                      style: TextStyle(
+                    Text(
+                      context.s.get('phone_new_heading'),
+                      style: const TextStyle(
                         color: Color(0xFF181725),
                         fontSize: 24,
                         fontFamily: 'Inter',
@@ -61,9 +80,9 @@ class _EditPhonePageState extends State<EditPhonePage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Nous enverrons un code de vérification\nà 5 chiffres sur ce numéro par WhatsApp ou SMS en fonction de votre choix.',
-                      style: TextStyle(
+                    Text(
+                      context.s.get('phone_new_subtitle'),
+                      style: const TextStyle(
                         color: Color(0xFF252525),
                         fontSize: 16,
                         fontFamily: 'Inter',
@@ -72,14 +91,21 @@ class _EditPhonePageState extends State<EditPhonePage> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    PhoneHintField(controller: _phoneController),
+                    PhoneHintField(
+                      controller: _phoneController,
+                      onSubmitted: _save,
+                    ),
                   ],
                 ),
               ),
             ),
-            PhoneDualChannelActions(
-              onWhatsApp: _continueFlow,
-              onSms: _continueFlow,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: PhoneConfirmationButton(
+                label: context.s.get('phone_save'),
+                isLoading: _saving,
+                onPressed: _save,
+              ),
             ),
           ],
         ),

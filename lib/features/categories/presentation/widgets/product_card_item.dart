@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_madec/core/l10n/price_format.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
@@ -36,7 +37,13 @@ class ProductCardItem extends StatelessWidget {
   String get _contenance => product.contenance.trim();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push('/catalogue/products/${product.id}'),
+        child: _card(context),
+      );
+
+  Widget _card(BuildContext context) {
     final colors = context.appColors;
 
     return SizedBox(

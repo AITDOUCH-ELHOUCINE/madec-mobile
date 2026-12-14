@@ -10,8 +10,10 @@ class MockProduct {
     required this.image,
     this.discountRate = 0,
     this.basePrice,
+    this.description,
   });
 
+  final String? description;
   final int id;
   final String productCode;
   final String title;

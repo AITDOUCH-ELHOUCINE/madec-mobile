@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_madec/features/orders/presentation/reorder.dart';
 import 'package:intl/intl.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/l10n/price_format.dart';
@@ -154,7 +155,7 @@ class _RecentOrderCard extends StatelessWidget {
                 child: InkWell(
                   onTap: blocked
                       ? null
-                      : () => context.push('/profile/orders/${order.id}'),
+                      : () => reorderToCart(context, order.id),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
                     width: double.infinity,

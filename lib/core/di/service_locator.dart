@@ -84,7 +84,6 @@ class ServiceLocator {
   static final AuthRepository authRepository = AuthRepositoryImpl(
     remote: authRemoteDataSource,
     jwtManager: jwtManager,
-    savedCredentials: savedCredentialsService,
   );
 
   static final LoginUseCase loginUseCase = LoginUseCase(authRepository);

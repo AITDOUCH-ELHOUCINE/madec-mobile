@@ -136,7 +136,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
     if (user.plafondMensuel != null) {
       add(
         context.s.get('plafond_monthly'),
-        PriceFormat.dh(user.plafondMensuel!, decimals: 0),
+        PriceFormat.dh(user.plafondMensuel!),
         icon: Icons.account_balance_wallet_outlined,
       );
     }

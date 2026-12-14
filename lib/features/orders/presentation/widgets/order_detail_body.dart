@@ -37,19 +37,21 @@ class OrderDetailBody extends StatelessWidget {
                     child: _OrderStatusCard(order: order, strings: strings),
                   ),
                 ),
+                // Scrolls with the lines: pinned at the bottom it left them
+                // almost no room on a phone screen.
                 Transform.translate(
                   offset: const Offset(0, -104),
-                  child: _OrderLinesSection(
-                    lines: lines,
-                    strings: strings,
+                  child: Column(
+                    children: [
+                      _OrderLinesSection(lines: lines, strings: strings),
+                      _PaymentDetailsCard(order: order, strings: strings),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
               ],
             ),
           ),
         ),
-        _PaymentDetailsCard(order: order, strings: strings),
       ],
     );
   }

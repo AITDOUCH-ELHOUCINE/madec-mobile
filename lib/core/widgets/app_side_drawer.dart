@@ -93,9 +93,12 @@ class AppSideDrawer extends StatelessWidget {
               isDestructive: true,
               compact: true,
               onTap: () {
+                final router = GoRouter.of(context);
+                final authBloc = context.read<AuthBloc>();
                 Navigator.of(context).pop();
-                context.read<AuthBloc>().add(AuthLogoutRequested());
-                context.go('/welcome');
+                authBloc.add(
+                  AuthLogoutRequested(onDone: () => router.go('/welcome')),
+                );
               },
             ),
             const SizedBox(height: AppSpacing.sm),

@@ -122,6 +122,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await _logoutUseCase();
     CartService.instance.setPlafond(clear: true);
     emit(state.copyWith(isAuthenticated: false, user: null));
+    event.onDone?.call();
   }
 
   Future<void> _onUserRefresh(

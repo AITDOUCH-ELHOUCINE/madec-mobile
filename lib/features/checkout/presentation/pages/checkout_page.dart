@@ -183,7 +183,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            strings.get('checkout_pay'),
+                            strings.get(selected == 'carte'
+                                ? 'checkout_pay'
+                                : 'checkout_confirm_order'),
                             style: TextStyle(
                               fontSize: 16,
                               fontFamily: 'Inter',
@@ -193,18 +195,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   : const Color(0xFF2B2B2B),
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          PriceFormat.text(
-                            PriceFormat.dh(state.dueAmount),
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w700,
-                              color: canPay && !state.isSubmitting
-                                  ? Colors.white
-                                  : const Color(0xFF2B2B2B),
+                          // Cash is paid at pick-up: nothing is charged here.
+                          if (selected == 'carte') ...[
+                            const SizedBox(width: 4),
+                            PriceFormat.text(
+                              PriceFormat.dh(state.dueAmount),
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Inter',
+                                fontWeight: FontWeight.w700,
+                                color: canPay && !state.isSubmitting
+                                    ? Colors.white
+                                    : const Color(0xFF2B2B2B),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),

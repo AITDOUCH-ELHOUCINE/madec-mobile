@@ -10,6 +10,8 @@ import 'package:my_madec/core/widgets/plafond_blocked_banner.dart';
 import 'package:my_madec/core/widgets/async_state_view.dart';
 import 'package:my_madec/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:my_madec/features/categories/presentation/bloc/categories_event.dart';
+import 'package:my_madec/features/categories/presentation/bloc/categories_state.dart';
+import 'package:my_madec/features/categories/presentation/widgets/category_grid_image.dart';
 import 'package:my_madec/features/home/presentation/bloc/home_bloc.dart';
 import 'package:my_madec/features/home/presentation/bloc/home_event.dart';
 import 'package:my_madec/features/home/presentation/bloc/home_state.dart';
@@ -37,7 +39,9 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<HomeBloc>().add(const HomeLoadRequested());
+      // Coming back to the tab keeps what is on screen and refreshes behind it.
+      final bloc = context.read<HomeBloc>();
+      bloc.add(HomeLoadRequested(silent: bloc.state.data != null));
     });
   }
 
@@ -54,7 +58,15 @@ class _HomePageState extends State<HomePage> {
             .read<NotificationsBloc>()
             .add(const NotificationsLoadRequested(silent: true));
       },
-      child: ListenableBuilder(
+      child: BlocListener<CategoriesBloc, CategoriesState>(
+        listenWhen: (previous, current) =>
+            previous.categories != current.categories,
+        listener: (context, state) {
+          for (final category in state.rootCategories) {
+            CategoryGridImage.precache(context, category.image);
+          }
+        },
+        child: ListenableBuilder(
         listenable: CartService.instance.plafondRemainingNotifier,
         builder: (context, _) {
           return Scaffold(
@@ -130,6 +142,7 @@ class _HomePageState extends State<HomePage> {
             ),
           );
         },
+      ),
       ),
     );
   }

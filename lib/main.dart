@@ -36,8 +36,6 @@ import 'package:my_madec/features/profile/presentation/pages/change_password_pag
 import 'package:my_madec/features/profile/presentation/pages/profile_page.dart';
 import 'package:my_madec/features/profile/presentation/pages/personal_info_page.dart';
 import 'package:my_madec/features/profile/presentation/pages/edit_phone_page.dart';
-import 'package:my_madec/features/profile/presentation/pages/verify_phone_page.dart';
-import 'package:my_madec/features/profile/presentation/pages/new_phone_page.dart';
 import 'package:my_madec/features/liquidations/presentation/pages/liquidations_page.dart';
 import 'package:my_madec/features/search/presentation/pages/search_page.dart';
 import 'package:my_madec/features/promotions/presentation/pages/promotions_page.dart';
@@ -211,6 +209,10 @@ GoRouter _buildRouter() {
               builder: (context, state) => const CategoryDetailPage(),
             ),
             GoRoute(
+              path: 'products/:id',
+              builder: (context, state) => const ProductDetailPage(),
+            ),
+            GoRoute(
               path: 'brands',
               builder: (context, state) => const BrandsPage(),
             ),
@@ -289,16 +291,6 @@ GoRouter _buildRouter() {
             GoRoute(
               path: 'edit-phone',
               builder: (context, state) => const EditPhonePage(),
-            ),
-            GoRoute(
-              path: 'verify-phone',
-              builder: (context, state) => VerifyPhonePage(
-                phone: state.extra as String?,
-              ),
-            ),
-            GoRoute(
-              path: 'new-phone',
-              builder: (context, state) => const NewPhonePage(),
             ),
             GoRoute(
               path: 'orders',

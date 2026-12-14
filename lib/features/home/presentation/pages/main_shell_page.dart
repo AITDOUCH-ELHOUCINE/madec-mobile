@@ -27,6 +27,20 @@ class MainShellPage extends StatelessWidget {
     return 0;
   }
 
+  /// Opens a tab; tapping the current one returns to its first page.
+  void _openTab(
+    BuildContext context,
+    String location,
+    bool isCurrent,
+    String root,
+  ) {
+    if (!isCurrent) {
+      context.push(root);
+    } else if (location != root) {
+      context.go(root);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();
@@ -70,7 +84,7 @@ class MainShellPage extends StatelessWidget {
                           'assets/icons/navigation-bar/home-active.svg',
                       isActive: currentIndex == 0,
                       onTap: () {
-                        if (currentIndex != 0) context.push('/home');
+                        _openTab(context, location, currentIndex == 0, '/home');
                       },
                     ),
                     _BottomNavItem(
@@ -80,7 +94,7 @@ class MainShellPage extends StatelessWidget {
                           'assets/icons/navigation-bar/store-active.svg',
                       isActive: currentIndex == 1,
                       onTap: () {
-                        if (currentIndex != 1) context.push('/catalogue');
+                        _openTab(context, location, currentIndex == 1, '/catalogue');
                       },
                     ),
                     _BottomNavItem(
@@ -89,7 +103,7 @@ class MainShellPage extends StatelessWidget {
                       isActive: currentIndex == 2,
                       isPromotions: true,
                       onTap: () {
-                        if (currentIndex != 2) context.push('/promotions');
+                        _openTab(context, location, currentIndex == 2, '/promotions');
                       },
                     ),
                     _BottomNavItem(
@@ -103,7 +117,7 @@ class MainShellPage extends StatelessWidget {
                           .state
                           .unreadCount,
                       onTap: () {
-                        if (currentIndex != 3) context.push('/profile');
+                        _openTab(context, location, currentIndex == 3, '/profile');
                       },
                     ),
                     _BottomNavItem(
@@ -115,7 +129,7 @@ class MainShellPage extends StatelessWidget {
                       badgeCount:
                           context.watch<CartBloc>().state.items.length,
                       onTap: () {
-                        if (currentIndex != 4) context.push('/cart');
+                        _openTab(context, location, currentIndex == 4, '/cart');
                       },
                     ),
                   ],

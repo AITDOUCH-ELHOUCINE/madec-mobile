@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_madec/features/home/presentation/bloc/home_bloc.dart';
+import 'package:my_madec/features/home/presentation/bloc/home_event.dart';
 import 'package:my_madec/core/di/service_locator.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
@@ -91,6 +93,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: BlocConsumer<AuthBloc, AuthState>(
                   listener: (context, state) async {
                     if (state.isAuthenticated) {
+                      context.read<HomeBloc>().add(const HomeCleared());
                       if (_rememberMe) {
                         await ServiceLocator.savedCredentialsService
                             .saveMatricule(_matriculeCtrl.text.trim());

@@ -121,8 +121,12 @@ class _ProfilePageState extends State<ProfilePage> {
                             title: s.get('profile_logout'),
                             iconAsset: 'assets/icons/navigation-bar/logout-circle-01.svg',
                             onTap: () {
-                              context.read<AuthBloc>().add(AuthLogoutRequested());
-                              context.go('/welcome');
+                              final router = GoRouter.of(context);
+                              context.read<AuthBloc>().add(
+                                    AuthLogoutRequested(
+                                      onDone: () => router.go('/welcome'),
+                                    ),
+                                  );
                             },
                           ),
                         ],
@@ -241,7 +245,7 @@ class _ProfileBalanceBanner extends StatelessWidget {
                       ),
                       PriceFormat.text(
                         remaining != null
-                            ? PriceFormat.dh(remaining, decimals: 0)
+                            ? PriceFormat.dh(remaining)
                             : '—',
                         style: const TextStyle(
                           color: Colors.white,
@@ -254,7 +258,7 @@ class _ProfileBalanceBanner extends StatelessWidget {
                       const Spacer(),
                       Text(
                         mensuel != null
-                            ? '${context.s.get('plafond_monthly')} ${PriceFormat.dh(mensuel, decimals: 0)}'
+                            ? '${context.s.get('plafond_monthly')} ${PriceFormat.dh(mensuel)}'
                             : context.s.get('plafond_monthly'),
                         style: const TextStyle(
                           color: Colors.white,

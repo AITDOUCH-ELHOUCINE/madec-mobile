@@ -6,6 +6,11 @@ abstract class HomeEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Forgets the previous account's home data.
+class HomeCleared extends HomeEvent {
+  const HomeCleared();
+}
+
 class HomeLoadRequested extends HomeEvent {
   const HomeLoadRequested({this.silent = false});
 

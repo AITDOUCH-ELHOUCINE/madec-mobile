@@ -134,6 +134,18 @@ class _ProductDetailContentState extends State<ProductDetailContent> {
                 ],
               ],
             ),
+            if ((widget.product.description ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                widget.product.description!.trim(),
+                style: TextStyle(
+                  color: colors.textMuted,
+                  fontSize: 14,
+                  fontFamily: 'Inter',
+                  height: 1.5,
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             Text(
               context.s.get('common_capacity'),

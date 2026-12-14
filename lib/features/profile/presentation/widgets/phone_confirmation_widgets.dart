@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:my_madec/core/l10n/l10n_extensions.dart';
 
 class PhoneConfirmationAppBar extends StatelessWidget {
   const PhoneConfirmationAppBar({
@@ -67,6 +67,21 @@ class _CircleBackButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Returns the Moroccan mobile/fixed number without separators, or null (after
+/// telling the user why) when the input is empty or malformed.
+String? validatedPhone(BuildContext context, String input) {
+  final phone = input.replaceAll(RegExp(r'[\s.\-()]'), '');
+  if (RegExp(r'^(?:0|\+212|00212)[5-7]\d{8}$').hasMatch(phone)) return phone;
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(
+      content: Text(
+        context.s.get(phone.isEmpty ? 'phone_required' : 'phone_invalid'),
+      ),
+    ));
+  return null;
 }
 
 /// Figma — champ avec hint « Téléphone », bordure #E2E8F0.
@@ -188,158 +203,6 @@ class PhoneConfirmationButton extends StatelessWidget {
                       ),
                     ),
             ),
-    );
-  }
-}
-
-class PhoneDualChannelActions extends StatelessWidget {
-  const PhoneDualChannelActions({
-    required this.onWhatsApp,
-    required this.onSms,
-    super.key,
-  });
-
-  final VoidCallback onWhatsApp;
-  final VoidCallback onSms;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PhoneConfirmationButton(
-            label: 'WhatsApp',
-            onPressed: onWhatsApp,
-          ),
-          const SizedBox(height: 16),
-          PhoneConfirmationButton(
-            label: 'SMS',
-            onPressed: onSms,
-            outlined: true,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class OtpCodeInputRow extends StatefulWidget {
-  const OtpCodeInputRow({
-    required this.onCompleted,
-    super.key,
-  });
-
-  final ValueChanged<String> onCompleted;
-
-  @override
-  State<OtpCodeInputRow> createState() => _OtpCodeInputRowState();
-}
-
-class _OtpCodeInputRowState extends State<OtpCodeInputRow> {
-  static const _length = 5;
-
-  final _controllers = List.generate(_length, (_) => TextEditingController());
-  final _focusNodes = List.generate(_length, (_) => FocusNode());
-
-  @override
-  void dispose() {
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
-  void _onChanged(int index, String value) {
-    final digit = value.replaceAll(RegExp(r'\D'), '');
-    if (digit.length > 1) {
-      _fillFromPaste(index, digit);
-      return;
-    }
-
-    _controllers[index].text = digit;
-    _controllers[index].selection =
-        TextSelection.collapsed(offset: digit.length);
-
-    if (digit.isNotEmpty && index < _length - 1) {
-      _focusNodes[index + 1].requestFocus();
-    } else if (digit.isEmpty && index > 0) {
-      _focusNodes[index - 1].requestFocus();
-    }
-
-    _maybeComplete();
-  }
-
-  void _fillFromPaste(int startIndex, String digits) {
-    var cursor = startIndex;
-    for (var i = 0; i < digits.length && cursor < _length; i++) {
-      _controllers[cursor].text = digits[i];
-      cursor++;
-    }
-    if (cursor < _length) {
-      _focusNodes[cursor].requestFocus();
-    } else {
-      FocusScope.of(context).unfocus();
-    }
-    _maybeComplete();
-  }
-
-  void _maybeComplete() {
-    final code = _controllers.map((c) => c.text).join();
-    if (code.length == _length) {
-      widget.onCompleted(code);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 32),
-      child: Row(
-        children: [
-          for (var index = 0; index < _length; index++) ...[
-            if (index > 0) const SizedBox(width: 16),
-            Expanded(
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 27, vertical: 21),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border:
-                      Border.all(color: const Color(0xFFE2E8F0), width: 1.6),
-                ),
-                alignment: Alignment.center,
-                child: TextField(
-                  controller: _controllers[index],
-                  focusNode: _focusNodes[index],
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  maxLength: 1,
-                  style: const TextStyle(
-                    color: Color(0xFF252525),
-                    fontSize: 20,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w500,
-                  ),
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    counterText: '',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  onChanged: (value) => _onChanged(index, value),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

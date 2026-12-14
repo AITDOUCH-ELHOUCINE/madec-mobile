@@ -75,7 +75,16 @@ class ApiErrorMapper {
       );
     }
     if (status == 400 || status == 422) {
-      final localized = _localizeKnownMessage(message) ??
+      // `message` may already be translated: match on the backend's own text first.
+      final data = error.response?.data;
+      String? raw;
+      if (data is Map) {
+        final nested = data['error'];
+        final text = nested is Map ? nested['message'] : data['detail'];
+        if (text is String) raw = text;
+      }
+      final localized = _localizeKnownMessage(raw) ??
+          _localizeKnownMessage(message) ??
           _translate422(error.response?.data, path: path);
       return MappedApiError(
         category: ApiErrorCategory.business,

@@ -23,6 +23,17 @@ class CategoryGridImage {
     return null;
   }
 
+  /// Downloads a picture ahead of time, so the categories tab opens with it.
+  static void precache(BuildContext context, String? image) {
+    final url = _networkUrl(image);
+    if (url == null) return;
+    precacheImage(
+      CachedNetworkImageProvider(url),
+      context,
+      onError: (_, _) {},
+    );
+  }
+
   /// Image with automatic fallback to [CategoryMapper.defaultImageAsset].
   ///
   /// Network images go through [CachedNetworkImage] (disk + memory cache) so

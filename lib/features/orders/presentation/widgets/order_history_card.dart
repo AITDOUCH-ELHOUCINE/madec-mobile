@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_madec/features/orders/presentation/reorder.dart';
 import 'package:intl/intl.dart';
 import 'package:my_madec/core/l10n/app_strings.dart';
 import 'package:my_madec/core/l10n/price_format.dart';
@@ -97,7 +98,9 @@ class OrderHistoryCard extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: blocked
                       ? null
-                      : () => context.push('/profile/orders/${order.id}'),
+                      : isActive
+                          ? () => context.push('/profile/orders/${order.id}')
+                          : () => reorderToCart(context, order.id),
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
                     backgroundColor: blocked
