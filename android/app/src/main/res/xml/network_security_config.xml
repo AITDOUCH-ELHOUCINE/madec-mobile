@@ -8,5 +8,8 @@
     </base-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">194.164.72.226</domain>
+        <!-- Client server (HTTP): public domain (port 9843) and internal Wi-Fi IP. -->
+        <domain includeSubdomains="false">mymadec.madec.ma</domain>
+        <domain includeSubdomains="false">192.168.241.10</domain>
     </domain-config>
 </network-security-config>

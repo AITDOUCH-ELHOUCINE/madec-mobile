@@ -1,3 +1,4 @@
+import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/di/service_locator.dart';
@@ -44,7 +45,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
 
       const toutCategory = MockCategory(
         id: 0,
-        name: "promotions",
+        name: "Promotions",
         image: "promotions.png",
       );
 
@@ -195,8 +196,34 @@ class _PromotionsPageState extends State<PromotionsPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: displayedProducts.isEmpty
                         ? Center(
-                            child: Text(
-                              context.s.get('promotions_empty_category'),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 88,
+                                  height: 88,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.secondary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.local_offer_outlined,
+                                    size: 40,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                Text(
+                                  context.s.get('promotions_empty_category'),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontSize: 16,
+                                    fontFamily: 'Inter',
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           )
                         : GridView.builder(

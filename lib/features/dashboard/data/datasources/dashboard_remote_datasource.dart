@@ -109,7 +109,11 @@ class DashboardRemoteDataSource {
   }
 
   static String _normalizeOrderStatus(String raw) {
-    final status = raw.trim().toLowerCase();
+    var status = raw.trim().toLowerCase();
+    // "Commande récupérée", "Commande livrée"... -> keep the last word.
+    if (status.startsWith('commande ')) {
+      status = status.substring('commande '.length).trim();
+    }
     switch (status) {
       case 'canceled':
       case 'annule':
@@ -121,6 +125,10 @@ class DashboardRemoteDataSource {
       case 'livree':
       case 'livré':
       case 'livrée':
+      case 'recupere':
+      case 'recuperee':
+      case 'récupéré':
+      case 'récupérée':
         return 'delivered';
       default:
         return status;

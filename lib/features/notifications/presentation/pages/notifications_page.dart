@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_madec/core/l10n/l10n_extensions.dart';
+import 'package:my_madec/core/security/order_id_validator.dart';
 import 'package:my_madec/core/theme/app_colors.dart';
 import 'package:my_madec/core/utils/bloc_refresh.dart';
 import 'package:my_madec/core/widgets/async_state_view.dart';
@@ -151,6 +154,10 @@ class _NotificationTile extends StatelessWidget {
                   .read<NotificationsBloc>()
                   .add(NotificationsMarkReadRequested(notification.id));
             }
+            final orderId = _orderIdFrom(notification);
+            if (orderId != null) {
+              context.push('/profile/orders/$orderId');
+            }
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -208,6 +215,24 @@ class _NotificationTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Extracts the order id from the notification `data` field.
+/// Accepts a JSON object (`order_id` / `orderId`) or a bare numeric id.
+int? _orderIdFrom(NotificationEntity notification) {
+  final raw = notification.data?.trim();
+  if (raw == null || raw.isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is Map) {
+      final value = decoded['order_id'] ?? decoded['orderId'];
+      return OrderIdValidator.tryParse(value?.toString());
+    }
+    if (decoded is num) return OrderIdValidator.tryParse(decoded.toString());
+  } catch (_) {
+    return OrderIdValidator.tryParse(raw);
+  }
+  return null;
 }
 
 String _formatDate(DateTime date) {

@@ -247,5 +247,6 @@
   "update_optional_message": "يتوفر إصدار جديد من My Madec. هل تريد تنزيله الآن؟",
   "update_now": "تحديث",
   "update_later": "لاحقاً",
-  "update_version_info": "الإصدار الحالي: {current} — الجديد: {latest}"
+  "update_version_info": "الإصدار الحالي: {current} — الجديد: {latest}",
+  "payment_card_number_invalid": "يرجى إدخال رقم بطاقة صالح."
 }

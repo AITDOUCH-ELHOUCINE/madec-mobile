@@ -309,34 +309,28 @@ class CardBrandLogo extends StatelessWidget {
 class CardBrandLogosRow extends StatelessWidget {
   const CardBrandLogosRow({super.key});
 
+  static const _logos = [
+    'assets/icons/Visa.png',
+    'assets/icons/MasterCard.png',
+    'assets/icons/Logo_CMI-VA-01-scaled (1) copie 1.png',
+    'assets/icons/norton-antivirus-logo 1.png',
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 8,
       children: [
-        const _BrandBadge(width: 52, child: _VisaLogo(compact: false)),
-        const SizedBox(width: 16),
-        const _BrandBadge(width: 52.8, child: _MastercardLogo(compact: false)),
-        const SizedBox(width: 16),
-        const _BrandBadge(
-          width: 55.75,
-          child: Center(
-            child: Text(
-              'AMEX',
-              style: TextStyle(
-                color: Color(0xFF15195A),
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+        for (final path in _logos)
+          Image.asset(
+            path,
+            height: 36,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const SizedBox(height: 36),
           ),
-        ),
-        const SizedBox(width: 16),
-        SizedBox(
-          width: 93.23,
-          height: 36,
-          child: _DiscoverLogo(),
-        ),
       ],
     );
   }
@@ -357,26 +351,6 @@ class CardBrandLogosSection extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: CardBrandLogosRow(),
       ),
-    );
-  }
-}
-
-class _BrandBadge extends StatelessWidget {
-  const _BrandBadge({required this.child, this.width = 52});
-
-  final Widget child;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: 36,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFFF3F3F3)),
-      ),
-      child: child,
     );
   }
 }
@@ -462,38 +436,6 @@ class _AmexLogo extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-    );
-  }
-}
-
-class _DiscoverLogo extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 18,
-            height: 18,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFEB511),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-        const Center(
-          child: Text(
-            'DISC',
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 8,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

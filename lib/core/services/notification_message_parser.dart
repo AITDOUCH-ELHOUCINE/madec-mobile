@@ -38,11 +38,22 @@ class NotificationMessageParser {
     final badge = _parseBadge(data['badge']);
 
     return ParsedNotificationMessage(
-      title: title,
-      body: body,
+      title: normalizeCurrency(title),
+      body: normalizeCurrency(body),
       orderId: orderId?.isNotEmpty == true ? orderId : null,
       badge: badge,
     );
+  }
+
+  /// La devise de l'application est le dirham: on remplace €/EUR/euro(s)
+  /// éventuellement envoyés par le serveur.
+  static String normalizeCurrency(String text) {
+    return text
+        .replaceAll(RegExp(r'\s*€'), ' DH')
+        .replaceAllMapped(
+          RegExp(r'(\d)\s*(euros?|EUR)\b', caseSensitive: false),
+          (m) => '${m[1]} DH',
+        );
   }
 
   static int? _parseBadge(Object? value) {

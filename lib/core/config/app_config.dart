@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   AppConfig._();
 
-  static const String _defaultServer = 'http://mymadec.madec.ma:9843';
-  static const String _defaultMedia = 'http://mymadec.madec.ma:9843';
+  static const String _defaultServer = 'https://mymadec.madec.ma:10843';
+  static const String _defaultMedia = 'https://mymadec.madec.ma:10843';
 
   static const String serverBaseUrl = String.fromEnvironment(
     'API_BASE_URL',

@@ -45,7 +45,8 @@ class HomeRepositoryImpl implements HomeRepository {
     final newArrivals = dashboard.newArrivals;
     var frequentPurchases = dashboard.frequentProducts;
     if (frequentPurchases.isEmpty) {
-      frequentPurchases = _frequentFromOrders(recentOrders);
+      frequentPurchases =
+          await _withCatalogPrices(_frequentFromOrders(recentOrders));
     }
 
     return HomeData(
@@ -81,6 +82,25 @@ class HomeRepositoryImpl implements HomeRepository {
     } catch (_) {
       return const [];
     }
+  }
+
+  /// Les lignes de commande d'aperçu n'ont pas de prix: on le récupère depuis
+  /// le catalogue (par code produit). En cas d'échec, on garde l'entrée telle quelle.
+  Future<List<ProductEntity>> _withCatalogPrices(
+    List<ProductEntity> products,
+  ) {
+    return Future.wait(products.map((product) async {
+      final price = product.finalPrice ?? product.basePrice;
+      if (price != null && price > 0) return product;
+      try {
+        final full = await _productsRepository
+            .getProductByCode(product.productCode)
+            .timeout(const Duration(seconds: 4));
+        return full;
+      } catch (_) {
+        return product;
+      }
+    }));
   }
 
   List<ProductEntity> _frequentFromOrders(List<OrderEntity> orders) {

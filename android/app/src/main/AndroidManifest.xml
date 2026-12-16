@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <application
-        android:label="my_madec"
+        android:label="My Madec"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -37,7 +37,13 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="mymadec" android:host="reset-password"/>
-                <data android:scheme="mymadec" android:pathPrefix="/reset-password"/>
+            </intent-filter>
+            <!-- Separate filter: data elements in one filter are merged (host + path). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mymadec" android:host="*" android:pathPrefix="/reset-password"/>
             </intent-filter>
             <!-- HTTPS App Link (needs assetlinks.json on the host) -->
             <intent-filter android:autoVerify="true">

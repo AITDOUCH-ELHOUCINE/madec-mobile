@@ -86,7 +86,11 @@ class _SearchPageState extends State<SearchPage> {
     super.dispose();
   }
 
+  /// Incremented per request so a slow, older response can't overwrite a newer one.
+  int _searchSeq = 0;
+
   Future<void> _loadProducts() async {
+    final seq = ++_searchSeq;
     final q = _controller.text.trim();
     if (q.length < 2) {
       setState(() {
@@ -106,13 +110,13 @@ class _SearchPageState extends State<SearchPage> {
         query: q,
         pageSize: 50,
       );
-      if (!mounted) return;
+      if (!mounted || seq != _searchSeq) return;
       setState(() {
         _allProducts = page.items.map(toMockProduct).toList();
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _searchSeq) return;
       setState(() {
         _error = ApiErrorMapper.fromException(e);
         _loading = false;
@@ -140,7 +144,10 @@ class _SearchPageState extends State<SearchPage> {
     final products = _displayedProducts;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      // Figma: white on "recent searches" (empty query), light grey on results.
+      backgroundColor: _controller.text.trim().isEmpty
+          ? Colors.white
+          : const Color(0xFFF8F8F8),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(68),
         child: SafeArea(

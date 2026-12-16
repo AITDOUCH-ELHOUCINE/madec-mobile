@@ -43,7 +43,7 @@ class _LiquidationsPageState extends State<LiquidationsPage> {
 
       const toutCategory = MockCategory(
         id: 0,
-        name: 'liquidations',
+        name: 'Liquidations',
         image: 'liquidations.png',
       );
 

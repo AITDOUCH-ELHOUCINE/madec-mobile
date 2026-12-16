@@ -146,37 +146,40 @@ class _ProductDetailContentState extends State<ProductDetailContent> {
                 ),
               ),
             ],
-            const SizedBox(height: 32),
-            Text(
-              context.s.get('common_capacity'),
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontSize: 14,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w600,
-                height: 1.86,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: colors.surfaceVariant,
-                border: Border.all(color: AppColors.primary),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                widget.product.contenance,
-                style: const TextStyle(
-                  color: AppColors.primary,
+            if (widget.product.contenance.trim().isNotEmpty) ...[
+              const SizedBox(height: 32),
+              Text(
+                context.s.get('common_capacity'),
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 14,
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w600,
-                  height: 1.57,
-                  letterSpacing: -0.40,
+                  height: 1.86,
                 ),
               ),
-            ),
+              const SizedBox(height: 12),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: colors.surfaceVariant,
+                  border: Border.all(color: AppColors.primary),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  widget.product.contenance,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 14,
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w600,
+                    height: 1.57,
+                    letterSpacing: -0.40,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             Text(
               context.s.get('common_quantity'),

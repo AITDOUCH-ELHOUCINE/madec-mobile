@@ -47,9 +47,14 @@ class _AddCardPageState extends State<AddCardPage> {
 
   Future<void> _save() async {
     final number = _numberController.text.replaceAll(RegExp(r'\D'), '');
-    if (number.length < 4) return;
-
     final strings = context.s;
+    if (number.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.get('payment_card_number_invalid'))),
+      );
+      return;
+    }
+
     final label = _labelController.text.trim().isNotEmpty
         ? _labelController.text.trim()
         : strings.get('checkout_card_generic');
@@ -122,8 +127,8 @@ class _AddCardPageState extends State<AddCardPage> {
                     const SizedBox(height: _fieldGap),
                     Row(
                       children: [
-                        SizedBox(
-                          width: 204,
+                        Expanded(
+                          flex: 204,
                           child: PaymentFormField(
                             controller: _expiryController,
                             hint: strings.get('payment_card_expiry'),
@@ -137,8 +142,8 @@ class _AddCardPageState extends State<AddCardPage> {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        SizedBox(
-                          width: 154,
+                        Expanded(
+                          flex: 154,
                           child: PaymentFormField(
                             controller: _cvcController,
                             hint: strings.get('payment_card_cvc'),

@@ -59,23 +59,25 @@ class OrderHistoryCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(
-                    child: PriceFormat.dhText(
-                      order.total,
-                      style: const TextStyle(
-                        color: Color(0xFF181725),
-                        fontSize: 16,
-                        fontFamily: 'Inter',
-                        fontWeight: FontWeight.w600,
-                        height: 1.13,
-                        letterSpacing: 0.10,
-                      ),
+                  PriceFormat.dhText(
+                    order.total,
+                    style: const TextStyle(
+                      color: Color(0xFF181725),
+                      fontSize: 16,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w600,
+                      height: 1.13,
+                      letterSpacing: 0.10,
                     ),
                   ),
-                  Flexible(
-                    child: _StatusPill(
-                      status: order.status,
-                      label: strings.orderStatusLabel(order.status),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: _StatusPill(
+                        status: order.status,
+                        label: strings.orderStatusLabel(order.status),
+                      ),
                     ),
                   ),
                 ],
