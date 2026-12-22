@@ -33,6 +33,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   @override
+  void didUpdateWidget(covariant ResetPasswordPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The reset screen can already be open (opened by hand after "forgot password")
+    // when the e-mail link arrives: go_router then rebuilds this same State with a new
+    // token, and initState does not run again. Copy the new token into the field.
+    final token = widget.initialToken?.trim() ?? '';
+    if (token.isNotEmpty && token != _tokenCtrl.text.trim()) {
+      _tokenCtrl.text = token;
+    }
+  }
+
+  @override
   void dispose() {
     _tokenCtrl.dispose();
     _passwordCtrl.dispose();
