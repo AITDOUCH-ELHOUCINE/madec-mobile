@@ -76,6 +76,7 @@
   "auth_profile_updated": "Profil mis à jour avec succès.",
   "auth_password_changed": "Mot de passe modifié avec succès.",
   "auth_reset_email_sent": "Si cet email est enregistré, un lien a été envoyé.",
+  "auth_reset_need_login": "Plusieurs comptes utilisent cet email. Saisissez aussi votre login.",
   "auth_reset_title": "Réinitialisation",
   "auth_reset_subtitle_link": "Choisissez votre nouveau mot de passe.",
   "auth_reset_subtitle_code": "Entrez le code reçu par email, puis votre nouveau mot de passe.",

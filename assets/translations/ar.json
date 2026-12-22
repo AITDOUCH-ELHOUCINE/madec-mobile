@@ -76,6 +76,7 @@
   "auth_profile_updated": "تم تحديث الملف الشخصي بنجاح.",
   "auth_password_changed": "تم تغيير كلمة المرور بنجاح.",
   "auth_reset_email_sent": "إذا كان البريد مسجلاً، تم إرسال رابط.",
+  "auth_reset_need_login": "هذا البريد مستعمل في عدة حسابات. أدخل أيضاً اسم الدخول.",
   "auth_reset_title": "إعادة التعيين",
   "auth_reset_subtitle_link": "اختر كلمة المرور الجديدة.",
   "auth_reset_subtitle_code": "أدخل الرمز المستلم عبر البريد، ثم كلمة المرور الجديدة.",

@@ -16,7 +16,8 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthUserEntity? _cachedUser;
 
   @override
-  Future<void> resetPassword(String email) => _remote.resetPasswordRequest(email);
+  Future<bool> resetPassword(String email, {String? userLogin}) =>
+      _remote.resetPasswordRequest(email, userLogin: userLogin);
 
   @override
   Future<void> confirmResetPassword({

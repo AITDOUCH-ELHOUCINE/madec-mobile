@@ -198,11 +198,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(state.copyWith(isLoading: true, errorMessage: null, infoMessage: null));
     try {
-      await _forgotPasswordUseCase(event.email);
+      final needsLogin = await _forgotPasswordUseCase(
+        event.email,
+        userLogin: event.userLogin,
+      );
       emit(
         state.copyWith(
           isLoading: false,
-          infoMessage: AppStrings.I.get('auth_reset_email_sent'),
+          infoMessage: AppStrings.I.get(
+            needsLogin ? 'auth_reset_need_login' : 'auth_reset_email_sent',
+          ),
         ),
       );
     } catch (e) {

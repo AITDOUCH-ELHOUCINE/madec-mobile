@@ -24,10 +24,11 @@ class AuthLogoutRequested extends AuthEvent {
 }
 
 class AuthForgotPasswordRequested extends AuthEvent {
-  const AuthForgotPasswordRequested(this.email);
+  const AuthForgotPasswordRequested(this.email, {this.userLogin});
   final String email;
+  final String? userLogin;
   @override
-  List<Object?> get props => [email];
+  List<Object?> get props => [email, userLogin];
 }
 
 /// Clears snackbar/inline feedback so it does not leak to the next screen.

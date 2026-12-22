@@ -17,7 +17,7 @@ abstract class AuthRepository {
   Future<PlafondEntity> getPlafond();
 
   Future<void> logout();
-  Future<void> resetPassword(String email);
+  Future<bool> resetPassword(String email, {String? userLogin});
   Future<void> confirmResetPassword({
     required String token,
     required String newPassword,

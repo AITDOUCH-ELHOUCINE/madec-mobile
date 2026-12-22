@@ -18,7 +18,13 @@ class ForgotPasswordPage extends StatefulWidget {
 
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _emailCtrl = TextEditingController();
+  final _loginCtrl = TextEditingController();
   late final AuthBloc _authBloc;
+
+  /// The address for which the server asked for a login (shared by several accounts).
+  String? _sharedEmail;
+
+  bool get _needsLogin => _sharedEmail == _emailCtrl.text.trim();
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -33,6 +39,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   void dispose() {
     if (!_authBloc.isClosed) _authBloc.add(const AuthFeedbackCleared());
     _emailCtrl.dispose();
+    _loginCtrl.dispose();
     super.dispose();
   }
 
@@ -100,6 +107,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       ScaffoldMessenger.of(context).clearSnackBars();
                       context.read<AuthBloc>().add(const AuthFeedbackCleared());
                       context.push('/reset-password');
+                    } else if (state.infoMessage ==
+                        context.s.get('auth_reset_need_login')) {
+                      context.read<AuthBloc>().add(const AuthFeedbackCleared());
+                      setState(() => _sharedEmail = _emailCtrl.text.trim());
                     }
                   },
                   builder: (context, state) {
@@ -135,7 +146,20 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                             ),
                           ],
                           const SizedBox(height: AppSpacing.xl),
-                          _EmailField(controller: _emailCtrl),
+                          _EmailField(
+                            controller: _emailCtrl,
+                            // Editing the address hides the login field again.
+                            onChanged: (_) => setState(() {}),
+                          ),
+                          if (_needsLogin) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            _InlineMessage(
+                              message: s.get('auth_reset_need_login'),
+                              isError: false,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            _LoginField(controller: _loginCtrl),
+                          ],
                           const SizedBox(height: AppSpacing.md),
                           SizedBox(
                             width: double.infinity,
@@ -155,8 +179,22 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                           ));
                                         return;
                                       }
+                                      final login = _loginCtrl.text.trim();
+                                      if (_needsLogin && login.isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                          ..clearSnackBars()
+                                          ..showSnackBar(SnackBar(
+                                            content: Text(
+                                                s.get('auth_reset_need_login')),
+                                          ));
+                                        return;
+                                      }
                                       context.read<AuthBloc>().add(
-                                            AuthForgotPasswordRequested(email),
+                                            AuthForgotPasswordRequested(
+                                              email,
+                                              userLogin:
+                                                  _needsLogin ? login : null,
+                                            ),
                                           );
                                     },
                               style: ElevatedButton.styleFrom(
@@ -190,7 +228,35 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 }
 
 class _EmailField extends StatelessWidget {
-  const _EmailField({required this.controller});
+  const _EmailField({required this.controller, this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        keyboardType: TextInputType.emailAddress,
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          hintText: context.s.get('auth_email_placeholder'),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoginField extends StatelessWidget {
+  const _LoginField({required this.controller});
 
   final TextEditingController controller;
 
@@ -205,10 +271,10 @@ class _EmailField extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
-        keyboardType: TextInputType.emailAddress,
+        autocorrect: false,
         decoration: InputDecoration(
           border: InputBorder.none,
-          hintText: context.s.get('auth_email_placeholder'),
+          hintText: context.s.get('auth_matricule_hint'),
         ),
       ),
     );

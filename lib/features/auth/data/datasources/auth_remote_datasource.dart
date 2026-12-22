@@ -44,8 +44,19 @@ class AuthRemoteDataSource {
     await _dio.post(ApiEndpoints.logout);
   }
 
-  Future<void> resetPasswordRequest(String email) async {
-    await _dio.post(ApiEndpoints.resetPasswordRequest, data: {'email': email});
+  /// Returns true when several accounts share [email]: nothing was sent and the
+  /// request must be repeated with [userLogin].
+  Future<bool> resetPasswordRequest(String email, {String? userLogin}) async {
+    final response = await _dio.post(
+      ApiEndpoints.resetPasswordRequest,
+      data: {
+        'email': email,
+        'supports_login_prompt': true,
+        if (userLogin != null && userLogin.isNotEmpty) 'user_login': userLogin,
+      },
+    );
+    final data = response.data;
+    return data is Map && data['requires_login'] == true;
   }
 
   Future<void> resetPasswordConfirm({
