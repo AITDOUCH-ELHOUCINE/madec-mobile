@@ -148,6 +148,9 @@ GoRouter _buildRouter() {
     final host = uri.host;
     final token = uri.queryParameters['token'];
 
+    // Custom scheme mymadec://login (button of the account e-mails).
+    if (host == 'login' && path != '/login') return '/login';
+
     // Custom scheme mymadec://reset-password?token=... → host is path segment.
     if (host == 'reset-password') {
       final dest = (token != null && token.isNotEmpty)

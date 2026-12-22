@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 ///
 /// Supported:
 /// - `mymadec://reset-password?token=...`
+/// - `mymadec://login`
 /// - `https://mymadec.madec.ma/reset-password?token=...`
 class DeepLinkService {
   DeepLinkService();
@@ -52,6 +53,8 @@ class DeepLinkService {
     final host = uri.host.toLowerCase();
     final path = uri.path;
     final token = uri.queryParameters['token']?.trim();
+
+    if (scheme == 'mymadec' && host == 'login') return '/login';
 
     final isCustomReset = scheme == 'mymadec' &&
         (host == 'reset-password' ||

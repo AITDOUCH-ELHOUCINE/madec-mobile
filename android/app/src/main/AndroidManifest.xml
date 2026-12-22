@@ -38,6 +38,13 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="mymadec" android:host="reset-password"/>
             </intent-filter>
+            <!-- Custom scheme: mymadec://login (account e-mails) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mymadec" android:host="login"/>
+            </intent-filter>
             <!-- Separate filter: data elements in one filter are merged (host + path). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
