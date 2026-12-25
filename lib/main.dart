@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -45,6 +46,8 @@ import 'package:my_madec/core/services/deep_link_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Release builds write nothing to the device log.
+  if (kReleaseMode) debugPrint = (String? message, {int? wrapWidth}) {};
   ServiceLocator.init();
   await ServiceLocator.connectivityService.ready;
   await ServiceLocator.initTheme();

@@ -8,6 +8,7 @@ import 'package:my_madec/features/orders/presentation/bloc/orders_state.dart';
 class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
   OrdersBloc(this._repository) : super(const OrdersState()) {
     on<OrdersLoadRequested>(_onLoad);
+    on<OrdersCleared>((event, emit) => emit(const OrdersState()));
   }
 
   final OrdersRepository _repository;

@@ -14,3 +14,8 @@ class OrdersLoadRequested extends OrdersEvent {
   @override
   List<Object?> get props => [silent];
 }
+
+/// Drops the previous user's orders at logout.
+class OrdersCleared extends OrdersEvent {
+  const OrdersCleared();
+}

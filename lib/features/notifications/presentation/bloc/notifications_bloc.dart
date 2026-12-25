@@ -20,6 +20,11 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationsBadgeRefreshRequested>(_onBadgeRefresh);
     on<NotificationsPollingStarted>(_onStartPolling);
     on<NotificationsPollingStopped>(_onStopPolling);
+    on<NotificationsCleared>((event, emit) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+      emit(const NotificationsState());
+    });
   }
 
   final NotificationsRepository _repository;

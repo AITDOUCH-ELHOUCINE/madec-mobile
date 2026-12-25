@@ -174,6 +174,7 @@ class ServiceLocator {
         changePasswordUseCase: changePasswordUseCase,
         updateProfileUseCase: updateProfileUseCase,
         getPlafondUseCase: getPlafondUseCase,
+        beforeLogout: () => pushNotificationService.clearToken(),
       )..add(AuthCheckRequested());
 
   static NotificationsBloc createNotificationsBloc() =>

@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_madec/core/constants/storage_keys.dart';
+import 'package:my_madec/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:my_madec/features/cart/presentation/bloc/cart_event.dart';
+import 'package:my_madec/features/payments/core/saved_cards_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_madec/core/config/app_config.dart';
 import 'package:my_madec/core/di/service_locator.dart';
 import 'package:my_madec/features/auth/presentation/bloc/auth_bloc.dart';
@@ -145,6 +150,17 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
     }
   }
 
+  /// Nothing of the previous account may survive a logout (shared phones).
+  void _clearSessionData() {
+    context.read<CartBloc>().add(CartCleared());
+    context.read<HomeBloc>().add(const HomeCleared());
+    context.read<OrdersBloc>().add(const OrdersCleared());
+    context.read<NotificationsBloc>().add(NotificationsCleared());
+    SavedCardsService.instance.reset();
+    unawaited(SharedPreferences.getInstance()
+        .then((prefs) => prefs.remove(StorageKeys.recentSearches)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
@@ -163,6 +179,7 @@ class _AppLifecycleSyncState extends State<AppLifecycleSync>
             } else {
               _notificationsBootstrapped = false;
               ServiceLocator.pushNotificationService.clearToken();
+              _clearSessionData();
             }
           },
         ),

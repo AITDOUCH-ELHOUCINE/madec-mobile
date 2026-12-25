@@ -1,3 +1,4 @@
+import 'package:my_madec/core/constants/storage_keys.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ import 'package:my_madec/shared/adapters/category_ui_adapter.dart';
 import 'package:my_madec/shared/mock/models/store_mock_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _recentSearchesKey = 'search_recent_terms';
+const _recentSearchesKey = StorageKeys.recentSearches;
 const _recentSearchesMax = 8;
 
 class SearchPage extends StatefulWidget {

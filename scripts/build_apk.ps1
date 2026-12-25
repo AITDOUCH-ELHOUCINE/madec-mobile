@@ -1,5 +1,5 @@
 # Builds the Android APK (see BUILD_APK.md).
-#   .\scripts\build_apk.ps1 -ApiBaseUrl "http://194.164.72.226:8000" -MediaBaseUrl "http://194.164.72.226:8034"
+#   .\scripts\build_apk.ps1 -ApiBaseUrl "https://mymadec.madec.ma:10843" -MediaBaseUrl "https://mymadec.madec.ma:10843"
 #   .\scripts\build_apk.ps1 -ApiBaseUrl "https://api.exemple.ma" -MediaBaseUrl "https://api.exemple.ma" -SkipAnalyze
 param(
     [Parameter(Mandatory = $true)][string]$ApiBaseUrl,

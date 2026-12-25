@@ -43,3 +43,6 @@ class NotificationsBadgeRefreshRequested extends NotificationsEvent {}
 class NotificationsPollingStarted extends NotificationsEvent {}
 
 class NotificationsPollingStopped extends NotificationsEvent {}
+
+/// Drops the previous user's notifications at logout.
+class NotificationsCleared extends NotificationsEvent {}

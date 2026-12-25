@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_madec/features/home/presentation/bloc/home_bloc.dart';
@@ -20,7 +21,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool _rememberMe = false;
+  // Ticked by default: after a logout the login screen comes back pre-filled.
+  bool _rememberMe = true;
   final TextEditingController _matriculeCtrl = TextEditingController();
   final TextEditingController _passwordCtrl = TextEditingController();
 
@@ -100,6 +102,9 @@ class _LoginPageState extends State<LoginPage> {
                       } else {
                         await ServiceLocator.savedCredentialsService.clear();
                       }
+                      // Lets the OS password manager offer to save the password
+                      // (the app itself never stores it).
+                      TextInput.finishAutofillContext(shouldSave: _rememberMe);
                       if (!context.mounted) return;
                       context.go('/home');
                     }

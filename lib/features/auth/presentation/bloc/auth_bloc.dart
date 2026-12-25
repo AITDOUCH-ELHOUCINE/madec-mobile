@@ -26,7 +26,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required ChangePasswordUseCase changePasswordUseCase,
     required UpdateProfileUseCase updateProfileUseCase,
     required GetPlafondUseCase getPlafondUseCase,
-  })  : _checkAuthStatusUseCase = checkAuthStatusUseCase,
+    Future<void> Function()? beforeLogout,
+  })  : _beforeLogout = beforeLogout,
+        _checkAuthStatusUseCase = checkAuthStatusUseCase,
         _loginUseCase = loginUseCase,
         _logoutUseCase = logoutUseCase,
         _forgotPasswordUseCase = forgotPasswordUseCase,
@@ -47,6 +49,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthUpdateProfileRequested>(_onUpdateProfile);
   }
 
+  /// Runs while the session is still valid (push token unregistration).
+  final Future<void> Function()? _beforeLogout;
   final CheckAuthStatusUseCase _checkAuthStatusUseCase;
   final LoginUseCase _loginUseCase;
   final LogoutUseCase _logoutUseCase;
@@ -84,7 +88,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onCheck(AuthCheckRequested event, Emitter<AuthState> emit) async {
     final ok = await _checkAuthStatusUseCase();
     if (!ok) {
-      emit(state.copyWith(isAuthenticated: false, user: null));
+      // A fresh state: copyWith(user: null) would keep the previous user.
+      emit(const AuthState());
       return;
     }
     final user = await _getCurrentUserUseCase();
@@ -119,9 +124,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onLogout(AuthLogoutRequested event, Emitter<AuthState> emit) async {
+    try {
+      await _beforeLogout?.call().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // Offline: the local logout must still happen.
+    }
     await _logoutUseCase();
     CartService.instance.setPlafond(clear: true);
-    emit(state.copyWith(isAuthenticated: false, user: null));
+    // A fresh state: copyWith(user: null) would keep the previous user.
+    emit(const AuthState());
     event.onDone?.call();
   }
 

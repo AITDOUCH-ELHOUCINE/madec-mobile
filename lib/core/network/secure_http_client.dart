@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -19,15 +17,11 @@ class SecureHttpClient {
       return;
     }
 
+    // Checked on top of the normal certificate validation, never instead of it.
+    // (badCertificateCallback only runs for certificates already rejected.)
     dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () {
-        final client = HttpClient();
-        client.badCertificateCallback = (cert, host, port) {
-          final fingerprint = sha256.convert(cert.der).toString();
-          return fingerprint == pin;
-        };
-        return client;
-      },
+      validateCertificate: (cert, host, port) =>
+          cert != null && sha256.convert(cert.der).toString() == pin,
     );
   }
 }

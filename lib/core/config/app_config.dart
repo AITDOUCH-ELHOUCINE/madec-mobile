@@ -43,7 +43,9 @@ class AppConfig {
 
   static const double fixedTaxRate = 0.10;
   static const Duration orderStatusPollInterval = Duration(seconds: 30);
-  static const Duration dataSyncInterval = Duration(seconds: 30);
+  // Data is also refreshed when the app comes back to the foreground and on
+  // push messages, so the background refresh can stay light.
+  static const Duration dataSyncInterval = Duration(minutes: 3);
 
   static const String playStoreUrl = String.fromEnvironment(
     'PLAY_STORE_URL',

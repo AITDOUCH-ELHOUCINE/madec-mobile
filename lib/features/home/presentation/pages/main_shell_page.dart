@@ -252,20 +252,23 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  widget.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10,
-                    fontWeight: isPromotions
-                        ? FontWeight.w700
-                        : (widget.isActive ? FontWeight.w600 : FontWeight.w400),
-                    height: 1.1,
-                    color: isPromotions
-                        ? AppColors.textOnPrimary
-                        : AppColors.primary,
+                // Shrinks a long label ("Catégories") instead of cutting it.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 10,
+                      fontWeight: isPromotions
+                          ? FontWeight.w700
+                          : (widget.isActive ? FontWeight.w600 : FontWeight.w400),
+                      height: 1.1,
+                      color: isPromotions
+                          ? AppColors.textOnPrimary
+                          : AppColors.primary,
+                    ),
                   ),
                 ),
               ],

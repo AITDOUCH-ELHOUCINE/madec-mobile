@@ -20,6 +20,13 @@ class SavedCardsService {
   final ValueNotifier<bool> isLoading = ValueNotifier(false);
   final ValueNotifier<String?> errorMessage = ValueNotifier(null);
 
+  /// Forgets the cached cards, so the next account never sees them.
+  void reset() {
+    cards.value = [];
+    errorMessage.value = null;
+    _loaded = false;
+  }
+
   Future<void> ensureLoaded({bool force = false}) async {
     if (_remote == null) return;
     if (_loaded && !force) return;
@@ -85,8 +92,10 @@ class SavedCardsService {
         final next = cards.value.where((c) => c.id != id).toList();
         cards.value = _withSingleSelection(next);
         return;
-      } catch (_) {
-        // Fall through to local update.
+      } catch (e) {
+        // Still stored on the server: keep showing it.
+        errorMessage.value = e.toString();
+        return;
       }
     }
 

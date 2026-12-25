@@ -147,6 +147,10 @@ class PaymentFormField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      // Card data must not be learned or suggested by the keyboard.
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
       inputFormatters: inputFormatters,
       maxLength: maxLength,
       style: const TextStyle(

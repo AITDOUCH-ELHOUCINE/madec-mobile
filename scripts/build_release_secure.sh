@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-API_BASE_URL="${API_BASE_URL:-http://194.164.72.226:8000}"
-MEDIA_BASE_URL="${MEDIA_BASE_URL:-http://194.164.72.226:8034}"
-ALLOW_INSECURE_HTTP="${ALLOW_INSECURE_HTTP:-true}"
+API_BASE_URL="${API_BASE_URL:-https://mymadec.madec.ma:10843}"
+MEDIA_BASE_URL="${MEDIA_BASE_URL:-https://mymadec.madec.ma:10843}"
+ALLOW_INSECURE_HTTP="${ALLOW_INSECURE_HTTP:-false}"
 TLS_PIN_SHA256="${TLS_PIN_SHA256:-}"
 
 echo "Building secure release APK..."

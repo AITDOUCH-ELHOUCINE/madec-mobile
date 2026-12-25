@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 /// Handles custom-scheme and https reset-password deep links.
@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 /// - `mymadec://reset-password?token=...`
 /// - `mymadec://login`
 /// - `https://mymadec.madec.ma/reset-password?token=...`
-class DeepLinkService {
+class DeepLinkService with WidgetsBindingObserver {
   DeepLinkService();
 
   final AppLinks _appLinks = AppLinks();
@@ -21,7 +21,18 @@ class DeepLinkService {
     _router = router;
   }
 
+  /// The engine also forwards a warm-start `mymadec://reset-password?token=...`
+  /// to the router. go_router 13 calls `Uri.origin` on URIs with an empty path,
+  /// which throws for a custom scheme, so the link was lost while the app was
+  /// open. Consume custom-scheme links here (we are registered before the
+  /// router) — app_links delivers them to [_handle] anyway.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
+    return routeInformation.uri.scheme.toLowerCase() == 'mymadec';
+  }
+
   Future<void> start() async {
+    WidgetsBinding.instance.addObserver(this);
     try {
       final initial = await _appLinks.getInitialLink();
       if (initial != null) {
@@ -74,6 +85,7 @@ class DeepLinkService {
   }
 
   Future<void> dispose() async {
+    WidgetsBinding.instance.removeObserver(this);
     await _sub?.cancel();
     _sub = null;
   }

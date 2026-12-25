@@ -16,3 +16,10 @@
 -dontwarn com.google.android.play.core.tasks.OnFailureListener
 -dontwarn com.google.android.play.core.tasks.OnSuccessListener
 -dontwarn com.google.android.play.core.tasks.Task
+
+# Release: drop verbose/debug Android logs (app_links prints the whole deep link,
+# including the password-reset token).
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+}
